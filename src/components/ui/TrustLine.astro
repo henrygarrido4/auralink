@@ -1,0 +1,25 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+
+/**
+ * The small line under a hero's "Book a free call" on the dark band (audit items C-15 and CR-08,
+ * S1-3 §3): a calendar mark and `bookingTrustLine`'s copy from src/data/site.ts. The text is
+ * neutral-content at 75%, 8.9:1 on the band (measured in S1-3); never lighter. The icon is
+ * decorative (Icon hides it), the sentence says everything.
+ */
+interface Props {
+  text: string;
+  class?: string;
+}
+const { text, class: className } = Astro.props;
+---
+
+<p
+  class:list={[
+    'flex max-w-xl items-start gap-2.5 text-sm leading-relaxed text-pretty text-neutral-content/75 sm:text-base',
+    className,
+  ]}
+>
+  <Icon name="calendar-check" class="mt-0.5 size-4 shrink-0 text-primary sm:mt-1" />
+  <span>{text}</span>
+</p>

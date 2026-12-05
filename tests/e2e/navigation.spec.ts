@@ -86,10 +86,13 @@ test.describe('navbar at desktop width', () => {
     const nav = banner.getByRole('navigation', { name: 'Primary' });
     await expect(nav.getByRole('listitem')).toHaveText(labels);
     await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/');
-    await expect(banner.getByRole('link', { name: primaryCta.label, exact: true })).toHaveAttribute(
-      'href',
-      contactRoutes.page,
-    );
+    // Since S1-3 the button offers the call itself, so it leads to the booking tab.
+    const cta = banner.getByRole('link', { name: primaryCta.label, exact: true });
+    await expect(cta).toHaveAttribute('href', contactRoutes.bookCall);
+    // From lg it is the desktop button as before: 40px tall, not the compact 44px form.
+    const box = (await cta.boundingBox())!;
+    expect(box.height, 'the desktop button keeps its 40px height').toBeGreaterThan(39);
+    expect(box.height).toBeLessThan(41);
     await expect(menuButton(page)).toBeHidden();
   });
 
@@ -201,6 +204,59 @@ test.describe('navbar at desktop width', () => {
   });
 });
 
+/**
+ * The header's "Book a call" below lg (audit item S1-3, C-02, CR-06): beside the logo and the menu
+ * button at every narrow width, a 44px target, named by its visible text, between them in tab
+ * order, with no overlap and no sideways scroll.
+ */
+for (const [width, label] of [
+  [360, 'Book a call'],
+  [390, 'Book a call'],
+  [768, primaryCta.label],
+] as const) {
+  test.describe(`header call to action at ${width}px`, () => {
+    test.use({ viewport: { width, height: 800 } });
+
+    test('sits between the logo and the menu button, 44px tall, to the booking tab', async ({
+      page,
+      browserName,
+    }) => {
+      // WebKit mirrors Safari: plain Tab skips links; Option+Tab (Alt+Tab) reaches them.
+      const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+      await page.goto('/');
+      const banner = page.getByRole('banner');
+      const logo = banner.getByRole('link', { name: /Auralink Studio home/i });
+      const cta = banner.getByRole('link', { name: /^Book a (free )?call$/ });
+      await expect(cta).toHaveCount(1);
+      await expect(cta).toBeVisible();
+      await expect(cta).toHaveAccessibleName(label);
+      await expect(cta).toHaveAttribute('href', contactRoutes.bookCall);
+
+      const [l, c, m] = await Promise.all([
+        logo.boundingBox(),
+        cta.boundingBox(),
+        menuButton(page).boundingBox(),
+      ]);
+      expect(c!.height, 'a 44px target').toBeGreaterThanOrEqual(44);
+      expect(c!.width).toBeGreaterThanOrEqual(44);
+      expect(c!.x, 'clear of the logo').toBeGreaterThanOrEqual(l!.x + l!.width);
+      expect(c!.x + c!.width, 'clear of the menu button').toBeLessThanOrEqual(m!.x);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, 'no sideways scroll').toBeLessThanOrEqual(0);
+
+      // Tab order: logo, then the call to action, then the menu button, each with its ring.
+      await logo.focus();
+      await page.keyboard.press(tab);
+      await expect(cta).toBeFocused();
+      expect(await ringShown(cta), 'the call to action wears the ring').toBe(true);
+      await page.keyboard.press(tab);
+      await expect(menuButton(page)).toBeFocused();
+    });
+  });
+}
+
 test.describe('navbar below the desktop breakpoint', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
@@ -225,10 +281,11 @@ test.describe('navbar below the desktop breakpoint', () => {
     // From the keyboard, the ring travels with focus: onto the close button, and back.
     expect(await ringShown(close), 'the close button wears the ring').toBe(true);
     await expect(dialog.getByRole('listitem')).toHaveText(labels);
-    await expect(dialog.getByRole('link', { name: primaryCta.label, exact: true })).toHaveAttribute(
-      'href',
-      contactRoutes.page,
-    );
+    // One call to action in the panel, to the booking tab (S1-3).
+    const panelCta = dialog.getByRole('link', { name: /^Book a (free )?call$/ });
+    await expect(panelCta).toHaveCount(1);
+    await expect(panelCta).toHaveAccessibleName(primaryCta.label);
+    await expect(panelCta).toHaveAttribute('href', contactRoutes.bookCall);
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();

@@ -38,6 +38,7 @@ import { contactDetails } from '@/data/site';
     title="Let's talk about your project."
     highlight="your project."
     description="Book a free discovery call or send a few details about what you'd like to build or improve."
+    compactOnMobile
   >
     <DirectContact />
   </PageIntro>
@@ -46,7 +47,7 @@ import { contactDetails } from '@/data/site';
      * The card takes the room the aside's column leaves from xl, so the scheduler has the width
      * of a laptop screen minus a readable column; below xl the aside follows it in two columns.
      */}
-    <div class="mx-auto grid max-w-site gap-8 px-6 pt-16 pb-20 lg:px-8 lg:pt-20 lg:pb-28 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,21rem)] xl:items-start xl:gap-10 2xl:gap-14">
+    <div class="mx-auto grid max-w-site gap-8 px-6 pt-6 pb-20 sm:pt-16 lg:px-8 lg:pt-20 lg:pb-28 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,21rem)] xl:items-start xl:gap-10 2xl:gap-14">
       <ContactOptions />
       <ContactAside />
     </div>

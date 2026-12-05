@@ -76,14 +76,11 @@ export const healthcareMedical: IndustryPage = {
           'For practices whose providers, locations, and services change: structured content the practice manager keeps current.',
       },
       {
-        card: 'custom-websites',
+        card: 'local-seo',
         relevance:
-          'For a single-location practice: a fast, simple site and a clear appointment path.',
+          'Accurate Google Business Profiles for each location: hours, services, and how to book, matching the website.',
       },
-      {
-        card: 'seo',
-        relevance: 'Condition and service pages matched to how patients search.',
-      },
+      { card: 'seo', relevance: 'Condition and service pages matched to how patients search.' },
       {
         card: 'email-automation',
         relevance:

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './fixtures';
 import { footerIndustries, footerServices } from '../../src/data/footer';
 import { privacyHero, privacyPage } from '../../src/data/privacy';
+import { businessLocation, contactDetails } from '../../src/data/site';
 import { scrollToRest } from './scroll';
 
 /** The first link of the footer's lists, which all share one style (`footer-link`). */
@@ -91,6 +92,40 @@ test('closing contact banner is separate from the site footer', async ({ page })
   await footer.screenshot({ path: `reports/screenshots/footer-${test.info().project.name}.png` });
 });
 
+/**
+ * The studio's city, phone, and email in the footer's brand column on every page (audit item F06,
+ * S1-3 §6, 2026-12-05), as the About page shows them: the city as text, the phone and email as
+ * tel: and mailto: links, and no service-area wording.
+ */
+test('the footer gives the city, phone, and email on every page, the phone and email as links', async ({
+  page,
+}) => {
+  for (const route of ['/', '/services/seo/', '/industries/dental/', '/pricing/', '/contact/']) {
+    await test.step(route, async () => {
+      await page.goto(route);
+      const address = page.getByRole('contentinfo').locator('address');
+      await expect(address).toHaveCount(1);
+      await expect(address).toHaveText(
+        new RegExp(
+          `^\\s*${businessLocation.locality}, ${businessLocation.regionCode}\\s*\\(832\\) 986-4695\\s*${contactDetails.email.replace('.', '\\.')}\\s*$`,
+        ),
+      );
+      await expect(
+        address.getByRole('link', { name: contactDetails.phone.display }),
+      ).toHaveAttribute('href', contactDetails.phone.href);
+      await expect(address.getByRole('link', { name: contactDetails.email })).toHaveAttribute(
+        'href',
+        contactDetails.emailHref,
+      );
+      await expect(address.getByRole('link')).toHaveCount(2);
+      await expect(address).not.toContainText(/Greater Houston|serving/i);
+      for (const link of await address.getByRole('link').all()) {
+        expect((await link.boundingBox())!.height, 'a 44px target').toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
+});
+
 test('every footer service and industry link leads to its own detail page', async ({ page }) => {
   // Each destination is a built page whose hero names it: the eyebrow is the page's name in
   // navigation, which is the footer label. The Company column keeps the hubs themselves.
@@ -124,10 +159,13 @@ test('the bottom row links to the privacy policy, a page of its own', async ({ p
 
 test('an industry footer link lands on that industry page', async ({ page }) => {
   await page.goto('/');
-  await page
+  const dental = page
     .getByRole('navigation', { name: 'Footer industries' })
-    .getByRole('link', { name: 'Dental', exact: true })
-    .click();
+    .getByRole('link', { name: 'Dental', exact: true });
+  // Held still first: under load the navbar's collapse and scroll anchoring could move the link
+  // between the scroll and the tap, so the tap missed it in mobile WebKit (scroll.ts).
+  await scrollToRest(dental);
+  await dental.click();
   await expect(page).toHaveURL(/\/industries\/dental\/$/);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Dental');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

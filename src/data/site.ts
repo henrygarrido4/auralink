@@ -57,7 +57,10 @@ export interface ContactDetails {
  * three (src/components/sections/ContactOptions.astro), the inquiry form's failure message offers
  * the address and the number (src/components/sections/ProjectInquiryForm.astro), the About page's
  * location line under the founder's story shows both (src/components/sections/AboutStory.astro),
- * and the structured data of the contact and About pages carries them. Nothing else states them;
+ * the footer's address block shows both on every page beside the city (SiteFooter.astro, audit
+ * item F06, 2026-12-05), the hero trust line restates the call's length and platform
+ * (`bookingTrustLine`), and the structured data of the contact and About pages carries them.
+ * Nothing else states them;
  * change them here and every page follows. The owner's personal addresses are never displayed.
  */
 export const contactDetails: ContactDetails = {
@@ -75,6 +78,26 @@ export const contactDetails: ContactDetails = {
     kind: 'Free introductory call',
   },
 };
+
+/** "Free 20-minute call on Google Meet", from the booking facts above. */
+const callFacts = `Free ${contactDetails.booking.duration.replace(/ minutes$/, '-minute')} call on ${contactDetails.booking.platform}`;
+
+/**
+ * The trust line under a hero's "Book a free call" (audit items C-15 and CR-08; S1-2 §8,
+ * 2026-12-05). It is built from the booking facts in `contactDetails.booking` (free, 20 minutes,
+ * Google Meet), and "the person who builds your site" restates approved copy (`aboutHighlights[0]`,
+ * the contact aside's first step). It promises no reply time and no availability. `site` goes on
+ * the pages about a website (home, pricing, the three website services, every industry page);
+ * `work` on the other six services, where "builds your site" would be wrong. Change both if the
+ * booking changes. Proposed copy, awaiting the owner's confirmation.
+ */
+export const bookingTrustLine = {
+  site: `${callFacts} with the person who builds your site.`,
+  work: `${callFacts} with the person who does the work.`,
+} as const;
+
+/** Which of the two trust lines a page shows. */
+export type BookingTrustLine = keyof typeof bookingTrustLine;
 
 /**
  * Where the studio is based. The owner stated the state and the country on 2026-11-22 for the
@@ -218,12 +241,31 @@ export const primaryNav: readonly NavItem[] = [
 ];
 
 /**
- * "Book a free call". The navbar, the home hero, and the closing banner use the label and
- * link to the contact page itself (`contactRoutes.page`). The home directory's "Let's talk"
- * uses the same address. This address is the service cards'
- * inquiry fallback (src/lib/service-cards.ts): the contact page's booking tab.
+ * "Book a free call". The home hero and the closing banner use the label and link to the contact
+ * page itself (`contactRoutes.page`), as does the home directory's "Let's talk". The navbar's
+ * button, at every width since audit item S1-3 (2026-12-05; "Book a call" below 640px), its menu's
+ * button, and the service, industry, and pricing heroes (`heroBooking`) lead to the booking tab,
+ * this address, which is also the service cards' inquiry fallback (src/lib/service-cards.ts).
  */
 export const primaryCta: NavItem = { label: 'Book a free call', href: contactRoutes.bookCall };
+
+/**
+ * The dark heroes' call to action on the service, industry, and pricing pages (audit item S1-3,
+ * 2026-12-05; src/components/ui/HeroActions.astro): "Book a free call" to the booking tab, and a
+ * quiet text link beside it (`heroSecondary`, S1-2 §8). "See website prices" links to /pricing/
+ * without quoting a figure: prices still appear only there.
+ */
+export const heroBooking: Required<NavItem> = {
+  label: primaryCta.label,
+  href: contactRoutes.bookCall,
+};
+
+/** The heroes' secondary links (S1-2 §8). `included` is the service pages' deliverables section. */
+export const heroSecondary = {
+  prices: { label: 'See website prices', href: '/pricing/' },
+  included: { label: "What's included", href: '#deliverables' },
+  packages: { label: 'Compare the packages', href: '#packages' },
+} as const satisfies Record<string, Required<NavItem>>;
 
 /**
  * The home introduction's call to action, under its text, links to the built About page. The
@@ -378,7 +420,8 @@ export type ServicesPageCardId = 'local-seo' | 'meta-google-ads' | 'gohighlevel'
 
 /**
  * Cards for the services page (owner, 2026-11-19). They are not catalogue services, so they stay
- * off the home page and the inquiry form. Since 2026-11-20 each has its own
+ * off the home page. Since 2026-12-05 they are boxes on the inquiry form too, like every service
+ * page (audit item S1-1, F08), so a lead can say it came for one. Since 2026-11-20 each has its own
  * page (src/data/service-pages/, at its `href`, which the card and the footer link to), like the
  * six home cards. The sentences describe the work and wait for the owner to confirm the wording.
  */

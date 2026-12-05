@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from './fixtures';
 import { privacyHero, privacyPage } from '../../src/data/privacy';
-import { contactDetails, contactRoutes, serviceCards } from '../../src/data/site';
+import {
+  basedIn,
+  contactDetails,
+  contactRoutes,
+  primaryCta,
+  serviceCards,
+  servicesPageCards,
+} from '../../src/data/site';
 import { watchConsole } from './console';
 import { builtRoutes } from './routes';
 
@@ -165,12 +172,14 @@ test('the form keeps the Netlify contract, is in the built HTML, and the thank-y
   for (const optional of ['Business name', 'Phone', 'Current website']) {
     await expect(page.getByLabel(optional)).not.toHaveAttribute('required', /.*/);
   }
-  // The services as boxes, several of which can be ticked, and one more for the undecided.
+  // The services as boxes, one per service page, several of which can be ticked, and one more
+  // for the undecided (every service page since 2026-12-05, audit item S1-1).
+  const cards = [...serviceCards, ...servicesPageCards];
   const boxes = inquiry.getByRole('checkbox');
   expect(await boxes.evaluateAll((els) => els.map((el) => (el as HTMLInputElement).name))).toEqual(
-    Array(serviceCards.length + 1).fill('services'),
+    Array(cards.length + 1).fill('services'),
   );
-  for (const card of serviceCards) {
+  for (const card of cards) {
     await expect(inquiry.getByRole('checkbox', { name: card.title, exact: true })).toHaveCount(1);
   }
   await expect(inquiry.getByRole('checkbox', { name: 'Not sure yet' })).toHaveCount(1);
@@ -308,6 +317,69 @@ test('the fragment chooses the tab: direct links, a click, Back, and Forward, wi
   await expect(page).toHaveURL(/\/contact\/#send-message$/);
   await expect(form(page)).toBeVisible();
   await expect(bookPanel(page)).toBeHidden();
+});
+
+/**
+ * The tabs on the first screen of a phone (audit items C-14 and CR-07, S1-3 §5): the compact hero
+ * leaves its art out below sm, so at 390x844 the tab bar starts above 700px, and the address and
+ * number stay on the first screen too. From sm the hero is as before.
+ */
+test.describe('on a 390x844 phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the tabs and the direct contact pills are on the first screen', async ({ page }) => {
+    await page.route(/calendly\.com/, (route) => route.abort());
+    await page.goto('/contact/');
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = (await tablist(page).boundingBox())!;
+    expect(tabs.y, 'the tab bar starts above 700px').toBeLessThan(700);
+    for (const link of [contactDetails.email, contactDetails.phone.display]) {
+      const rect = (await hero(page).getByRole('link', { name: link }).boundingBox())!;
+      expect(rect.y + rect.height, `${link} on the first screen`).toBeLessThan(844);
+    }
+    await expect(page.locator('[data-page-hero-art]')).toBeHidden();
+  });
+});
+
+/**
+ * The navbar's call to action leads to the booking tab itself since S1-3 (`contactRoutes.bookCall`).
+ * From any page, at a phone's and a laptop's width, it opens the contact page on that tab, in view;
+ * and when an app adds its click id to that address, the address is mended as below.
+ */
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`at ${viewport.width}px the header's call to action opens the booking tab in view`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.route(/calendly\.com/, (route) => route.abort());
+    await page.goto('/services/seo/?utm_source=facebook&utm_medium=paid_social&fbclid=TEST123');
+    const cta = page.getByRole('banner').getByRole('link', { name: /^Book a (free )?call$/ });
+    await expect(cta).toHaveAttribute('href', contactRoutes.bookCall);
+    await cta.click();
+    await expect(page).toHaveURL(/\/contact\/#book-call$/);
+    await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+    await expect(bookPanel(page)).toBeVisible();
+    await expect(tablist(page)).toBeInViewport({ ratio: 1 });
+    expect(primaryCta.href).toBe(contactRoutes.bookCall);
+  });
+}
+
+test('the header target with a click id after its fragment is mended and opens the booking tab', async ({
+  page,
+}) => {
+  await page.route(/calendly\.com/, (route) => route.abort());
+  await page.goto(`${contactRoutes.bookCall}&fbclid=TEST123`);
+  await expect(page).toHaveURL(/\/contact\/\?fbclid=TEST123#book-call$/);
+  await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+  // Instagram's form: the fragment sent percent-encoded at the end of the last query value.
+  await page.goto(
+    `/contact/?utm_source=instagram&utm_content=bio_link${encodeURIComponent('#')}book-call`,
+  );
+  await expect(page).toHaveURL(/\/contact\/\?utm_source=instagram&utm_content=bio_link#book-call$/);
+  await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
 });
 
 /**
@@ -614,7 +686,7 @@ test('when Calendly cannot load, the panel says so and keeps the link to Calendl
   await expect(form(page)).toBeVisible();
 });
 
-test('the address and number are in the hero, whichever tab shows, and in the structured data', async ({
+test('the address, number, and city are in the hero, whichever tab shows, and in the structured data', async ({
   page,
 }) => {
   await page.goto('/contact/');
@@ -626,6 +698,14 @@ test('the address and number are in the hero, whichever tab shows, and in the st
     await expect(link).toBeVisible();
     expect((await link.boundingBox())!.height, 'a comfortable target').toBeGreaterThanOrEqual(44);
   }
+  // The city beside them (S1-4, F04): a pill that is not a link, so nothing to focus.
+  const city = hero(page).getByRole('list', { name: 'Direct contact' }).getByRole('listitem');
+  await expect(city).toHaveText([
+    contactDetails.email,
+    contactDetails.phone.display,
+    `Based in ${basedIn}`,
+  ]);
+  await expect(city.nth(2).locator('a, button, [tabindex]')).toHaveCount(0);
   await messageTab(page).click();
   await expect(mail).toBeVisible();
   await expect(phone).toBeVisible();
@@ -857,12 +937,18 @@ test('a message that finishes sending behind the booking tab moves no focus and 
 test('an accepted message and a booked call each signal one lead to Tag Manager, and nothing else does', async ({
   page,
 }) => {
-  /** The leads on `dataLayer`, as the container reads them (src/lib/lead-tracking.ts). */
+  /**
+   * The leads on `dataLayer`, as the container reads them (src/lib/lead-tracking.ts), each without
+   * its random `event_id`, which tests/e2e/attribution.spec.ts checks.
+   */
   const leads = () =>
     page.evaluate(() =>
-      ((window as unknown as { dataLayer?: unknown[] }).dataLayer ?? []).filter(
-        (entry) => (entry as { event?: unknown } | null)?.event === 'generate_lead',
-      ),
+      ((window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [])
+        .filter((entry) => (entry as { event?: unknown } | null)?.event === 'generate_lead')
+        .map((entry) => {
+          const { event_id: _id, ...rest } = entry as Record<string, unknown>;
+          return rest;
+        }),
     );
   await page.goto(contactRoutes.sendMessage);
   expect(await leads(), 'no lead on arrival').toEqual([]);
@@ -913,7 +999,7 @@ test('the service pills work from the keyboard and show focus and choice', async
   browserName,
 }) => {
   await page.goto(contactRoutes.sendMessage);
-  const box = page.getByRole('checkbox', { name: 'Email & Automation' });
+  const box = page.getByRole('checkbox', { name: 'SEO', exact: true });
   const pill = page.locator('label').filter({ has: box });
   await page.getByLabel('What kind of business do you run?').focus();
   // Through the pills in order: Custom Websites, WordPress Websites, Shopify Stores, then this one.
@@ -933,7 +1019,7 @@ test('the service pills work from the keyboard and show focus and choice', async
   await expect(pill).toHaveCSS('border-top-color', resting);
 });
 
-test('what happens next covers both ways in, with the hub links, beside the card from xl', async ({
+test('what happens next covers both ways in, with the hub and pricing links, beside the card from xl', async ({
   page,
 }) => {
   await page.goto('/contact/');
@@ -953,10 +1039,14 @@ test('what happens next covers both ways in, with the hub links, beside the card
     'href',
     '/services/',
   );
-  await expect(aside.getByRole('link', { name: 'See who we work with' })).toHaveAttribute(
-    'href',
-    '/industries/',
-  );
+  await expect(
+    aside.getByRole('link', { name: 'See the industries we build for' }),
+  ).toHaveAttribute('href', '/industries/');
+  // The prices, linked without a figure (S1-4): no price appears on the contact page.
+  await expect(
+    aside.getByRole('link', { name: 'See website packages and prices' }),
+  ).toHaveAttribute('href', '/pricing/');
+  await expect(aside).not.toContainText(/\$\d/);
 
   // Beside the card from xl (1280px), under it below.
   const [card, column] = await Promise.all([

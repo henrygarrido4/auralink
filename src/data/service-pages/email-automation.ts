@@ -14,7 +14,7 @@ export const emailAutomation: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For businesses whose customers come back, or should.',
-    lead: 'Lifecycle email sends the right message when it is useful: a welcome at signup, help after a purchase, a reminder before a renewal, a nudge when a customer goes quiet. We plan the journeys and build the emails.',
+    lead: 'Lifecycle email sends the right message when it is useful: a welcome at signup, help after a purchase, a reminder before a renewal, a nudge when a customer goes quiet. Auralink Studio, based in Houston, Texas, plans the journeys and builds the emails, in the platform you already use or one we help you pick.',
     paragraphs: [
       'The work covers both email design and development, so every message looks right in every inbox, and automation, so messages go out on time without someone pressing send.',
     ],
@@ -184,6 +184,17 @@ export const emailAutomation: ServicePage = {
       'The platform you use, if any, and roughly how many contacts',
       'How people join your list today',
       'What a customer does after a first purchase or visit',
+    ],
+    links: [
+      { label: 'GoHighLevel setup for texts and bookings', href: '/services/gohighlevel/' },
+      {
+        label: 'Follow-up for med spas, salons, and wellness',
+        href: '/industries/med-spas-salons-wellness/',
+      },
+      {
+        label: 'Estimate follow-up for contractors',
+        href: '/industries/construction-home-services/',
+      },
     ],
   },
 };

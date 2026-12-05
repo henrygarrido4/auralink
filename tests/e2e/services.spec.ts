@@ -555,6 +555,43 @@ test('the services page keeps the heading and lays nine cards in three rows of t
   }
 });
 
+/**
+ * The paragraphs of in-text links (audit item S1-4, 2026-12-05, S1-2 §1-2): on the home page, the
+ * two services it has no tile for and the prices; on the hub, the city and the prices. Neither
+ * quotes a figure: prices appear only on /pricing/.
+ */
+test('the home introduction links to Local SEO, ads, and the prices; the hub names the city and links to the prices', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const home = section(page);
+  const intro = home.getByText(/^We also handle/);
+  await expect(intro).toHaveText(
+    'We also handle local SEO and Google Business Profiles, plus Meta and Google ads. Website builds come in three packages, each with a one-time price: compare website packages and prices.',
+  );
+  const homeLinks = intro.getByRole('link');
+  await expect(homeLinks).toHaveText([
+    'local SEO and Google Business Profiles',
+    'Meta and Google ads',
+    'compare website packages and prices',
+  ]);
+  for (const [index, href] of [
+    '/services/local-seo/',
+    '/services/meta-google-ads/',
+    '/pricing/',
+  ].entries()) {
+    await expect(homeLinks.nth(index)).toHaveAttribute('href', href);
+  }
+  await expect(home).not.toContainText(/\$\d/);
+
+  await page.goto('/services/');
+  const hub = section(page).getByText(/^Auralink Studio is based in Houston, Texas/);
+  await expect(hub).toHaveCount(1);
+  await expect(hub.getByRole('link')).toHaveText('see the packages and their one-time prices');
+  await expect(hub.getByRole('link')).toHaveAttribute('href', '/pricing/');
+  await expect(section(page)).not.toContainText(/\$\d|Greater Houston|serving Houston/i);
+});
+
 test('every card on the services page links to its own page, labelled "Learn more"', async ({
   page,
 }) => {

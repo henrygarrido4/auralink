@@ -1,8 +1,11 @@
 import type { IconName } from '../lib/icons';
 import {
+  heroSecondary,
   serviceCards,
   servicesPageCards,
   site,
+  type BookingTrustLine,
+  type NavItem,
   type ServiceCard,
   type ServiceCardId,
   type ServicesPageCard,
@@ -67,9 +70,13 @@ export interface Deliverables {
   readonly scopeNote: string;
 }
 
-/** A service recommended on an industry page, with why it matters for that kind of business. */
+/**
+ * A service recommended on an industry page, with why it matters for that kind of business. Any
+ * of the nine service cards: since audit item S1-4 (2026-12-05, S1-2 §7) the services page's own
+ * cards too, so an industry page can recommend Local SEO or Meta + Google Ads.
+ */
 export interface RelatedService {
-  readonly card: ServiceCardId;
+  readonly card: ServiceCardId | ServicesPageCardId;
   readonly relevance: string;
 }
 
@@ -211,6 +218,12 @@ export interface Invitation {
   readonly text: string;
   /** What is useful to share in a first message, as a short list. */
   readonly bring: readonly string[];
+  /**
+   * Up to four pages worth reading before getting in touch: pricing, a related service, an
+   * industry page, a concept on /work/ (audit item S1-2 §0 M2, 2026-12-05). Shown as text links
+   * under the heading; a link to /work/ says "concept" or "our own website" in its label.
+   */
+  readonly links?: readonly { readonly label: string; readonly href: string }[];
 }
 
 /** What the hero and the document head need. */
@@ -272,6 +285,31 @@ export interface ServicePage extends PageHead {
   readonly engagement: Engagement;
   readonly faqs: FaqSection;
   readonly invitation: Invitation;
+}
+
+/** The service pages about building a website: their hero trust line says "builds your site". */
+const websiteBuildCards: readonly (ServiceCardId | ServicesPageCardId)[] = [
+  'custom-websites',
+  'wordpress-websites',
+  'shopify-stores',
+];
+
+/**
+ * A service page's hero call to action beyond "Book a free call" (S1-2 §8, 2026-12-05): the trust
+ * line, and the quiet secondary link. Custom Websites and WordPress link to the website prices;
+ * the other services, which the packages do not price, to their own "What's included" section.
+ */
+export function serviceHero(id: ServiceCardId | ServicesPageCardId): {
+  readonly trust: BookingTrustLine;
+  readonly secondary: Required<NavItem>;
+} {
+  return {
+    trust: websiteBuildCards.includes(id) ? 'site' : 'work',
+    secondary:
+      id === 'custom-websites' || id === 'wordpress-websites'
+        ? heroSecondary.prices
+        : heroSecondary.included,
+  };
 }
 
 /**

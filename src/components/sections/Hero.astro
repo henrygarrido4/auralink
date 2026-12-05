@@ -3,7 +3,8 @@ import Mark from '@/assets/aura-hero.svg';
 import Button from '@/components/ui/Button.astro';
 import Eyebrow from '@/components/ui/Eyebrow.astro';
 import ServiceOrbit from '@/components/ui/ServiceOrbit.astro';
-import { contactRoutes, primaryCta } from '@/data/site';
+import TrustLine from '@/components/ui/TrustLine.astro';
+import { bookingTrustLine, contactRoutes, primaryCta } from '@/data/site';
 
 /**
  * Home page hero: positioning copy beside the logo's mark at the centre of the benefit ring, on
@@ -90,6 +91,8 @@ const buttonClass =
           About us
         </Button>
       </div>
+      {/* What the call is, under the buttons (audit items C-15 and CR-08, S1-4, 2026-12-05). */}
+      <TrustLine text={bookingTrustLine.site} class="mt-5" />
     </div>
 
     {/*

@@ -14,7 +14,7 @@ export const wordpressWebsites: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For teams that publish, update, and grow the site themselves.',
-    lead: 'A WordPress website gives your team a site they can keep current without a developer: add a service, post an article, update a team member, or list an event through an editor built for the way you work.',
+    lead: 'A WordPress website gives your team a site they can keep current without a developer: add a service, post an article, update a team member, or list an event through an editor built for the way you work. Auralink Studio is based in Houston, Texas, and every WordPress site we hand over comes with a walkthrough and a guide for your editors.',
     paragraphs: [
       'We design the site and the editing experience together, so a new page looks right the first time and new staff learn the editor quickly.',
     ],
@@ -190,6 +190,15 @@ export const wordpressWebsites: ServicePage = {
       'Your current site and what you would keep',
       'The content you publish most: articles, events, services, people',
       'How many people will edit the site',
+    ],
+    links: [
+      { label: 'See website packages and prices', href: '/pricing/' },
+      { label: 'When a custom website fits better', href: '/services/static-websites/' },
+      { label: 'Websites for dental practices', href: '/industries/dental/' },
+      {
+        label: 'See our WordPress concept for an apartment community',
+        href: '/work/#villas-at-foxbrick',
+      },
     ],
   },
 };

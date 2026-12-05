@@ -36,10 +36,20 @@
  * origin once the call is booked (the last of its documented events), and Tag Manager is told
  * (`trackLead`, src/lib/lead-tracking.ts). The message carries the event's and the invitee's
  * Calendly addresses; neither is read or passed on. Nothing is logged, and nothing here reads
- * what the visitor enters in the scheduler.
+ * what the visitor enters in the scheduler. Since 2026-12-05 (audit item S1-1) the same message
+ * also pushes `book_discovery_call` (`trackBooking`), once per message, right after the lead, so
+ * the container can tell a booked call from a sent message; `generate_lead` is unchanged.
+ *
+ * Where the visitor came from. The visit's `utm_*` tags (src/lib/attribution.ts) are set on the
+ * scheduler's address and on the placeholder's link (`data-booking-link`), so Calendly stores them
+ * with the booking. Calendly records the five standard UTM parameters, up to 255 characters each,
+ * from the scheduling link or the embed's address, and no other parameter, so the click id stays
+ * on this side (https://help.calendly.com/hc/en-us/articles/4406950779799-How-to-source-track-your-Calendly-embed-with-UTM-parameters,
+ * docs/architecture.md, "Analytics").
  */
 
-import { trackLead } from './lead-tracking';
+import { withUtm } from './attribution';
+import { trackBooking, trackLead } from './lead-tracking';
 
 const SCRIPT_SRC = 'https://assets.calendly.com/assets/external/widget.js';
 const CALENDLY_ORIGIN = 'https://calendly.com';
@@ -112,6 +122,10 @@ function enhance(embed: HTMLElement): void {
   const live = scope?.querySelector<HTMLElement>('[data-booking-live]');
   const url = embed.dataset.bookingUrl;
   if (!scope || !placeholder || !status || !url) return;
+  // The link to Calendly's own page carries the visit's tags too, whether or not the widget loads.
+  for (const link of scope.querySelectorAll<HTMLAnchorElement>('a[data-booking-link]')) {
+    link.href = withUtm(link.href);
+  }
   /** The tab panel around the scheduler, when it sits in one; `hidden` while another tab shows. */
   const panel = embed.closest<HTMLElement>('[data-contact-panel]');
 
@@ -143,7 +157,7 @@ function enhance(embed: HTMLElement): void {
     patience = window.setTimeout(() => failed(SLOW), PATIENCE);
     loadScript()
       .then(() => {
-        const widget = new URL(url);
+        const widget = new URL(withUtm(url));
         widget.searchParams.set('hide_event_type_details', '1');
         window.Calendly!.initInlineWidget({
           url: widget.href,
@@ -166,7 +180,9 @@ function enhance(embed: HTMLElement): void {
     const name = event.data?.event;
     if (typeof name !== 'string' || !name.startsWith('calendly.')) return;
     ready();
-    if (name === BOOKED) trackLead('discovery_call');
+    if (name !== BOOKED) return;
+    trackLead('discovery_call');
+    trackBooking();
   });
 
   /** Calendly's script sizes the container to the booking page: the page has rendered. */

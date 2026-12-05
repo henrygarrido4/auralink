@@ -78,18 +78,19 @@ export const automotive: IndustryPage = {
           'For a shop or detailer with a stable set of services: a fast site with the quote paths built in.',
       },
       {
-        card: 'wordpress-websites',
+        card: 'local-seo',
         relevance:
-          'For businesses with changing services, several locations, or staff who update offers themselves.',
+          'A Google Business Profile with your services, hours, and photos, and the areas you serve stated clearly.',
+      },
+      {
+        card: 'meta-google-ads',
+        relevance:
+          'Google Search ads for repair and service searches, or Facebook and Instagram for detailing work people want to see.',
       },
       {
         card: 'email-automation',
         relevance:
           'Quote follow-up, appointment confirmations, maintenance reminders, and review requests.',
-      },
-      {
-        card: 'seo',
-        relevance: 'Service pages matched to how drivers search, with areas served stated clearly.',
       },
     ],
   },

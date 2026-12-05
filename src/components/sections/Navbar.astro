@@ -35,7 +35,7 @@ const linkUnderline =
    * scroll (`navbar-collapse` and `navbar-logo` in global.css). The menu's own bar below keeps
    * this starting size: it does not scroll.
    */}
-  <div class="navbar navbar-collapse mx-auto max-w-site gap-8 px-6 py-0 lg:px-8">
+  <div class="navbar navbar-collapse mx-auto max-w-site gap-3 px-6 py-0 sm:gap-4 lg:gap-8 lg:px-8">
     <a href="/" aria-label={`${site.name} home`} class:list={['mr-auto rounded-sm', focusRing]}>
       {/* 3rem at the top of the page, 2.5rem once the page has scrolled. */}
       <Logo class="navbar-logo" aria-hidden="true" />
@@ -58,9 +58,19 @@ const linkUnderline =
     </nav>
 
     {/* As tall as the bar and clipped vertically, so the button's glow stays inside the bar. */}
-    <div class="hidden self-stretch overflow-y-clip lg:flex lg:items-center">
-      <Button href={contactRoutes.page} aura class={focusRing}>
-        {primaryCta.label}
+    {/*
+     * S1-3: shown at every width. Below lg it is the compact form: 44px tall, 16px padding,
+     * 14px label, "Book a call" below sm and the full label from sm. It leads to the booking
+     * tab itself (contactRoutes.bookCall). From lg it is unchanged.
+     */}
+    <div class="flex items-center self-stretch overflow-y-clip">
+      <Button
+        href={contactRoutes.bookCall}
+        aura
+        class:list={[focusRing, 'max-lg:h-11 max-lg:min-h-11 max-lg:px-4 max-lg:text-sm']}
+      >
+        <span class="sm:hidden">Book a call</span>
+        <span class="hidden sm:inline">{primaryCta.label}</span>
       </Button>
     </div>
 
@@ -134,7 +144,7 @@ const linkUnderline =
     </nav>
 
     <div class="border-t border-neutral-content/10 p-6">
-      <Button href={contactRoutes.page} size="lg" block aura class={focusRing}>
+      <Button href={contactRoutes.bookCall} size="lg" block aura class={focusRing}>
         {primaryCta.label}
       </Button>
     </div>

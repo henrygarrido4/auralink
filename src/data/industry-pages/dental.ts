@@ -77,10 +77,11 @@ export const dental: IndustryPage = {
           'Providers, services, locations, and accepted plans as structured content the office updates itself.',
       },
       {
-        card: 'seo',
+        card: 'local-seo',
         relevance:
-          'Service pages matched to how patients search for treatments, and local visibility where patients choose by neighbourhood.',
+          'An accurate Google Business Profile, with hours, services, and how to book, for patients choosing a practice nearby.',
       },
+      { card: 'seo', relevance: 'Service pages matched to how patients search for treatments.' },
       {
         card: 'email-automation',
         relevance:

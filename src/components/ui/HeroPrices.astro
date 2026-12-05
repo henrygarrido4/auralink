@@ -1,0 +1,33 @@
+---
+import { formatPrice, pricingPackages, websiteCare } from '@/data/pricing';
+
+/**
+ * The pricing hero's price summary (audit items C-09 and CR-01, S1-3 §4, 2026-12-05), so a phone
+ * shows the three prices on the first screen. Three columns at every width, the package name small
+ * and light over its price in white; then one small line for Website Care. Every figure comes from
+ * src/data/pricing.ts through `formatPrice`, never typed here. Not interactive, so no hover state.
+ * `role="list"` keeps the list semantics Safari drops from an unmarked list.
+ */
+---
+
+<div class="mt-6 max-w-md sm:mt-10">
+  <ul
+    role="list"
+    aria-label="Website package prices"
+    class="grid grid-cols-3 divide-x divide-neutral-content/15 rounded-md border border-neutral-content/15"
+  >
+    {pricingPackages.map((pkg) => (
+      <li class="px-3 py-3 sm:px-5 sm:py-4">
+        <span class="block text-xs font-bold tracking-[0.12em] text-neutral-content/75 uppercase sm:text-sm">
+          {pkg.name}
+        </span>
+        <span class="mt-1 block text-xl leading-tight font-bold text-base-100 tabular-nums sm:text-2xl">
+          {formatPrice(pkg.price)}
+        </span>
+      </li>
+    ))}
+  </ul>
+  <p class="mt-3 text-sm leading-relaxed text-neutral-content/75">
+    One-time prices. Website Care is optional at {formatPrice(websiteCare.plan.price)}/mo.
+  </p>
+</div>

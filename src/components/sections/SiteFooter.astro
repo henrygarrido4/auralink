@@ -3,7 +3,11 @@ import Logo from '@/assets/aura.svg';
 import FooterMap from '@/components/ui/FooterMap.astro';
 import { footerCompany, footerIndustries, footerLegal, footerServices } from '@/data/footer';
 import { privacyPage } from '@/data/privacy';
-import { site } from '@/data/site';
+import Icon from '@/components/ui/Icon.astro';
+import { businessLocation, contactDetails, site } from '@/data/site';
+
+/** S1-3 / F06: the studio's name, city, phone, and email, as the About page shows them. */
+const location = `${businessLocation.locality}, ${businessLocation.regionCode}`;
 
 const groups = [
   { title: 'Services', links: footerServices, classes: 'lg:col-span-2' },
@@ -36,10 +40,36 @@ const smallLink = 'rounded-sm underline-offset-4 hover:text-primary hover:underl
         <p class="mt-6 max-w-xs text-base leading-relaxed text-neutral-content/80">
           Websites that look great. Work hard. And help your business grow.
         </p>
+        <address class="mt-6 grid gap-1 text-base not-italic">
+          <span class="flex min-h-11 items-center gap-3 text-neutral-content/80">
+            <Icon name="map-pin" class="size-4 shrink-0 text-primary" />
+            {location}
+          </span>
+          <a
+            href={contactDetails.phone.href}
+            class:list={[
+              'footer-link flex min-h-11 items-center gap-3 self-start rounded-sm font-bold underline-offset-4 hover:underline',
+              focusRing,
+            ]}
+          >
+            <Icon name="phone" class="size-4 shrink-0 text-primary" />
+            {contactDetails.phone.display}
+          </a>
+          <a
+            href={contactDetails.emailHref}
+            class:list={[
+              'footer-link flex min-h-11 items-center gap-3 self-start rounded-sm font-bold break-all underline-offset-4 hover:underline',
+              focusRing,
+            ]}
+          >
+            <Icon name="mail" class="size-4 shrink-0 text-primary" />
+            {contactDetails.email}
+          </a>
+        </address>
         <a
           href="/contact/"
           class:list={[
-            'mt-6 inline-block rounded-sm font-bold text-primary underline-offset-4 hover:underline',
+            'mt-4 inline-block rounded-sm font-bold text-primary underline-offset-4 hover:underline',
             focusRing,
           ]}
         >

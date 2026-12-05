@@ -157,5 +157,19 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? site.url).href;
     <slot name="footer">
       <SiteFooter />
     </slot>
+    {/*
+      On every page (audit item S1-1, 2026-12-05): the visit's first page and campaign tags are
+      kept for the inquiry form and the booking calendar (src/lib/attribution.ts), and a followed
+      `tel:` or `mailto:` link is told to Tag Manager (src/lib/lead-tracking.ts). A module script
+      runs once the HTML is parsed, so on the contact page it reads the address after
+      ContactOptions.astro's inline script has mended it.
+    */}
+    <script>
+      import { captureAttribution } from '@/lib/attribution';
+      import { trackContactClicks } from '@/lib/lead-tracking';
+
+      captureAttribution();
+      trackContactClicks();
+    </script>
   </body>
 </html>

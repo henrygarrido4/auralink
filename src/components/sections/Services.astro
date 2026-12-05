@@ -28,7 +28,7 @@ import { serviceCardLink } from '@/lib/service-cards';
  * (src/lib/service-cards.ts). No client-side JavaScript.
  *
  * The services page (`variant="page"`, owner 2026-11-19) keeps the heading: the eyebrow, the title,
- * and the rule. It drops the sentence and the button. Under that heading are the six home tiles
+ * and the rule. It drops the sentence and the button, and has its own paragraph instead (S1-4). Under that heading are the six home tiles
  * plus `servicesPageCards`, nine in all: one column on phones, two from sm, and three from lg.
  */
 interface Props {
@@ -47,6 +47,9 @@ const { id, showCta = true, variant = 'home' } = Astro.props;
 const titleId = `${id}-title`;
 const page = variant === 'page';
 const cards = page ? [...serviceCards, ...servicesPageCards] : serviceCards;
+/** A link inside a sentence: near-black bold on the primary underline, as in AboutStory. */
+const textLink =
+  'rounded-sm font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral';
 ---
 
 {/*
@@ -80,10 +83,44 @@ const cards = page ? [...serviceCards, ...servicesPageCards] : serviceCards;
         <span class="block font-light">Connect the rest.</span>
       </h2>
       <div class="mt-6 h-0.5 w-24 bg-primary" aria-hidden="true"></div>
+      {/*
+       * Since audit item S1-4 (2026-12-05, S1-2 §1-2) each variant has a paragraph of in-text links:
+       * on the home page, the two services-page cards it has no tile for and the prices; on the hub,
+       * the city and the prices. Neither quotes a figure: prices appear only on /pricing/.
+       */}
       {!page && (
+        <>
+          <p class="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-base-content/80">
+            Each service works on its own and is planned to fit with the others, so whatever you add
+            next builds on what is already in place.
+          </p>
+          <p class="mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-base-content/80">
+            We also handle{' '}
+            <a href="/services/local-seo/" class={textLink}>
+              local SEO and Google Business Profiles
+            </a>
+            , plus{' '}
+            <a href="/services/meta-google-ads/" class={textLink}>
+              Meta and Google ads
+            </a>
+            . Website builds come in three packages, each with a one-time price:{' '}
+            <a href="/pricing/" class={textLink}>
+              compare website packages and prices
+            </a>
+            .
+          </p>
+        </>
+      )}
+      {page && (
         <p class="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-base-content/80">
-          Each service works on its own and is planned to fit with the others, so whatever you add
-          next builds on what is already in place.
+          Auralink Studio is based in Houston, Texas, and you work directly with the person
+          planning, designing, and building your project. Each service below has its own page:
+          what's included, how the work runs, and the questions owners ask first. For website
+          builds,{' '}
+          <a href="/pricing/" class={textLink}>
+            see the packages and their one-time prices
+          </a>
+          .
         </p>
       )}
       {/*

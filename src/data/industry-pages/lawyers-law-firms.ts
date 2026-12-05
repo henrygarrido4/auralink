@@ -76,8 +76,9 @@ export const lawyersLawFirms: IndustryPage = {
           'Practice areas, attorneys, locations, and articles as structured content the firm updates itself.',
       },
       {
-        card: 'custom-websites',
-        relevance: 'For a solo or boutique practice: a fast, precise site and a clear intake path.',
+        card: 'local-seo',
+        relevance:
+          "A complete Google Business Profile for each office, and review requests that follow your bar's advertising rules.",
       },
       {
         card: 'seo',

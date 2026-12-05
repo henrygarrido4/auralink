@@ -2,7 +2,7 @@
 import DetailSection from '@/components/sections/DetailSection.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { formatPrice, pricingInquiry, websiteCare } from '@/data/pricing';
+import { formatPrice, inquiryHref, websiteCare } from '@/data/pricing';
 
 /**
  * Website Care on the pricing page, directly under the package cards (the owner's brief of
@@ -100,7 +100,7 @@ const { plan } = websiteCare;
      */}
     <div class="mt-10 lg:col-start-1 lg:row-start-2">
       <Button
-        href={pricingInquiry.href}
+        href={inquiryHref(websiteCare.id)}
         size="lg"
         aura="hover"
         class="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-content"

@@ -21,7 +21,7 @@ export const localSeo: ServicePage = {
     heading: 'For businesses whose customers look for someone nearby.',
     lead: 'Local SEO helps the people near you understand your business, what it offers, and where it operates: an accurate Google Business Profile, pages for each service and area you serve, and details that match everywhere they appear.',
     paragraphs: [
-      'It suits any business whose customers decide partly on distance: a clinic, a trade, a restaurant, a shop, a studio. The work is practical and visible; no one can guarantee a position, and we do not.',
+      'It suits any business whose customers decide partly on distance: a clinic, a trade, a restaurant, a shop, a studio. Auralink Studio is based in Houston, Texas, and every local SEO project starts by checking how your profile and website describe you today. The work is practical and visible; no one can guarantee a position, and we do not.',
     ],
     aside: {
       heading: 'When it fits',
@@ -169,6 +169,18 @@ export const localSeo: ServicePage = {
       'Your website and Google Business Profile, if you have one',
       'The areas you serve and the services that matter most there',
       'How you ask for reviews today, if you do',
+    ],
+    links: [
+      { label: 'Need a new website first? See website packages and prices', href: '/pricing/' },
+      { label: 'Broader SEO for the whole website', href: '/services/seo/' },
+      {
+        label: 'Local search for contractors and home services',
+        href: '/industries/construction-home-services/',
+      },
+      {
+        label: 'See a barbershop concept site written for local search',
+        href: '/work/#johnnys-exclusive-barbershop',
+      },
     ],
   },
 };

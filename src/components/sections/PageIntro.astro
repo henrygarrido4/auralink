@@ -19,9 +19,18 @@ import type { IconName } from '@/lib/icons';
  * primary yellow; the short primary rule; the description in the band's light text; and, when a
  * page passes one, a short `note` under the description with a small primary icon (the pricing
  * page's two-week design preview, 2026-11-20, whose eyebrow is also the brief's own words rather
- * than the page's name). A title with no `highlight` is all white. Whatever a page puts in the
- * default slot follows, still in the copy column: the contact page's direct-contact links
- * (2026-11-20); every other page leaves it empty.
+ * than the page's name). A title with no `highlight` is all white. The `actions` slot sits
+ * between the description and the note (audit item S1-3, 2026-12-05): the service, industry, and
+ * pricing pages put their call to action there (HeroActions.astro, and on /pricing/ the price
+ * strip, HeroPrices.astro, before it). Whatever a page puts in the default slot follows, still in
+ * the copy column: the contact page's direct-contact links (2026-11-20); every other page leaves
+ * it empty.
+ *
+ * Below sm (S1-3) the band is tighter so a phone reaches the call to action sooner without moving
+ * the h1 down: the icon is 32px, the description text-lg, and a page with breadcrumbs starts its
+ * copy 2rem down rather than 4rem. `compactOnMobile` (the contact page) also hides the decorative
+ * art below sm and starts the copy 2rem down, so the tabs under the band reach the first screen.
+ * From sm everything is as before.
  *
  * The art is the mark the owner supplied (src/assets/aura-hero.svg), inlined at build time, so it
  * costs no request. It rests on the band's bottom edge at the right: beside the copy from lg, and
@@ -54,9 +63,20 @@ interface Props {
   icon?: IconName;
   /** The trail from the home page to this page, for pages with a parent hub. */
   breadcrumbs?: readonly Crumb[];
+  /** Below sm, hide the decorative art and tighten the top, so what follows the band shows sooner (S1-3). */
+  compactOnMobile?: boolean;
 }
 
-const { eyebrow, title, highlight, description, note, icon, breadcrumbs } = Astro.props;
+const {
+  eyebrow,
+  title,
+  highlight,
+  description,
+  note,
+  icon,
+  breadcrumbs,
+  compactOnMobile = false,
+} = Astro.props;
 
 const start = highlight ? title.indexOf(highlight) : -1;
 if (highlight && start < 0) {
@@ -98,7 +118,13 @@ const pixels = [
 <section aria-labelledby="page-title" class="page-hero bg-neutral text-neutral-content">
   {/* From lg the copy takes the room the art's column leaves; that column sets its own width. */}
   <div class="mx-auto grid max-w-site px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12 lg:px-8">
-    <div class="min-w-0 pt-16 pb-6 lg:py-20">
+    <div
+      class:list={[
+        'min-w-0 pb-6 lg:py-20',
+        breadcrumbs || compactOnMobile ? 'pt-8 sm:pt-16' : 'pt-16',
+        compactOnMobile && 'max-sm:pb-10',
+      ]}
+    >
       {/*
        * The trail wraps on a narrow screen. Each link is at least 44px tall, so the row is a
        * comfortable target; the separator after a step is decorative and sits inside that step's
@@ -132,13 +158,16 @@ const pixels = [
         </nav>
       )}
       {/* The page's icon, decorative: the eyebrow under it names the page. Stroke 1.5 of 24 at 40px. */}
-      {icon && <Icon name={icon} class="size-10 text-primary" stroke-width="1.5" />}
+      {icon && <Icon name={icon} class="size-8 text-primary sm:size-10" stroke-width="1.5" />}
       {/*
        * The shared eyebrow locks a dark colour for the light sections. Here the label is the
        * primary yellow, so it is set directly, with the same size and tracking.
        */}
       <p
-        class:list={['text-sm font-bold tracking-[0.16em] text-primary uppercase', icon && 'mt-5']}
+        class:list={[
+          'text-sm font-bold tracking-[0.16em] text-primary uppercase',
+          icon && 'mt-4 sm:mt-5',
+        ]}
       >
         {eyebrow}
       </p>
@@ -152,11 +181,15 @@ const pixels = [
         )}
       </h1>
       <div class="mt-6 h-0.5 w-24 bg-primary" aria-hidden="true"></div>
-      <p class="mt-6 max-w-3xl text-xl leading-relaxed text-pretty text-neutral-content/80">
+      <p class="mt-6 max-w-3xl text-lg leading-relaxed text-pretty text-neutral-content/80 sm:text-xl">
         {description}
       </p>
+      <slot name="actions" />
       {note && (
-        <p class="mt-5 flex max-w-3xl items-start gap-3 text-base leading-relaxed text-pretty text-neutral-content/75">
+        <p
+          data-page-hero-note
+          class="mt-5 flex max-w-3xl items-start gap-3 text-base leading-relaxed text-pretty text-neutral-content/75"
+        >
           <Icon name="circle-alert" class="mt-1 size-4 shrink-0 text-primary" />
           <span>{note}</span>
         </p>
@@ -164,7 +197,7 @@ const pixels = [
       <slot />
     </div>
 
-    <div data-page-hero-art aria-hidden="true">
+    <div data-page-hero-art aria-hidden="true" class:list={[compactOnMobile && 'max-sm:hidden']}>
       <div data-page-hero-disc>
         {/* A radial gradient reaches a square's corners, so 70% is the circle's edge. */}
         <span

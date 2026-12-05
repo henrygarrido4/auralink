@@ -21,7 +21,7 @@ export const goHighLevel: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For businesses that lose inquiries between the form and the follow-up.',
-    lead: 'GoHighLevel is a platform for capturing inquiries, organizing contacts, following up by email and text, and taking bookings, in one account. We set it up for the way your business works.',
+    lead: "GoHighLevel is a platform for capturing inquiries, organizing contacts, following up by email and text, and taking bookings, in one account. We're a Houston-based studio, and we set it up for the way your business works, then hand it to your team to run.",
     paragraphs: [
       'A good setup uses the parts you need and leaves the rest off. We configure what the scope covers, within what your plan supports, and hand it over with the notes your team needs.',
     ],
@@ -181,6 +181,11 @@ export const goHighLevel: ServicePage = {
       'How inquiries arrive now: forms, phone, text, social messages',
       'Who follows up today, and what good follow-up looks like',
       'Whether you have a GoHighLevel account, and which plan',
+    ],
+    links: [
+      { label: 'If email alone is enough: Email & Automation', href: '/services/email-marketing/' },
+      { label: 'Bring in inquiries: Meta + Google Ads', href: '/services/meta-google-ads/' },
+      { label: 'Quote follow-up for automotive businesses', href: '/industries/automotive/' },
     ],
   },
 };

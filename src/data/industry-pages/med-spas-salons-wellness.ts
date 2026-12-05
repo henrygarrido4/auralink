@@ -77,14 +77,14 @@ export const medSpasSalonsWellness: IndustryPage = {
           'Services, providers, prices in your terms, and locations as structured content the front desk updates.',
       },
       {
-        card: 'custom-websites',
+        card: 'local-seo',
         relevance:
-          'For a single-location salon or studio with a stable menu: a fast site and one booking path.',
+          'A Google Business Profile with your services, hours, and photos kept current, for people choosing a treatment nearby.',
       },
       {
-        card: 'seo',
+        card: 'meta-google-ads',
         relevance:
-          'Service pages matched to how people search for treatments and classes, with local visibility.',
+          "Facebook and Instagram campaigns for one treatment or offer, within Meta's ad policies, leading to a page that takes the booking.",
       },
       {
         card: 'email-automation',

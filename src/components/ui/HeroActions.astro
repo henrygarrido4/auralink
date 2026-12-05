@@ -1,0 +1,39 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import TrustLine from '@/components/ui/TrustLine.astro';
+import type { NavItem } from '@/data/site';
+
+/**
+ * The call to action in PageIntro's `actions` slot on the service, industry, and pricing pages
+ * (audit item S1-3 §3, 2026-12-05), so a phone shows a way to book on the first screen. One
+ * primary, the lit yellow Button with the aura on hover only (as the home hero), and one quiet text
+ * link beside it, which wraps under it on a narrow screen; then the trust line, when a page passes
+ * one. Both links are named by their visible text; the arrow is decorative.
+ */
+interface Props {
+  primary: Required<NavItem>;
+  secondary?: Required<NavItem>;
+  trust?: string;
+}
+const { primary, secondary, trust } = Astro.props;
+/** The navbar's ring for the button; the breadcrumb's primary ring for the text link. */
+const buttonRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-content';
+---
+
+<div data-hero-actions class="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2 sm:mt-10">
+  <Button href={primary.href} size="lg" aura="hover" class:list={['transition-none', buttonRing]}>
+    {primary.label}
+  </Button>
+  {secondary && (
+    <a
+      href={secondary.href}
+      class="group inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-base-100 underline decoration-neutral-content/40 decoration-2 underline-offset-6 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+    >
+      {secondary.label}
+      <Icon name="arrow-right" class="size-4 shrink-0 text-primary" />
+    </a>
+  )}
+</div>
+{trust && <TrustLine text={trust} class="mt-4" />}

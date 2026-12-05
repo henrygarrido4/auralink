@@ -20,7 +20,7 @@ export const metaGoogleAds: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For businesses with an offer to promote and someone to answer.',
-    lead: 'Paid advertising on Google, Facebook, and Instagram puts a specific offer in front of people likely to want it and sends them to a page built to turn interest into an inquiry.',
+    lead: 'Paid advertising on Google, Facebook, and Instagram puts a specific offer in front of people likely to want it and sends them to a page built to turn interest into an inquiry. Auralink Studio, based in Houston, Texas, also builds websites, so the ads and the page they send people to are planned together.',
     paragraphs: [
       "It works when the goal is specific and someone is ready to respond. We plan around one goal, pick the platform that fits how people find the offer, and make the page keep the ad's promise; we never promise leads or a return.",
     ],
@@ -197,6 +197,14 @@ export const metaGoogleAds: ServicePage = {
       'The service, product, or offer you want to promote, and where',
       'The page you would send people to today',
       'Past campaigns, if any, and how inquiries are handled now',
+    ],
+    links: [
+      { label: 'Need a landing page? See website packages and prices', href: '/pricing/' },
+      { label: 'Follow up every inquiry: GoHighLevel setup', href: '/services/gohighlevel/' },
+      {
+        label: 'Ads for med spas, salons, and wellness',
+        href: '/industries/med-spas-salons-wellness/',
+      },
     ],
   },
 };
