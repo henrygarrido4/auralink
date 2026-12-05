@@ -32,10 +32,10 @@ import {
  */
 const STORY_HEADING = 'Good businesses deserve to look the part online.';
 const STORY_LEAD =
-  "I'm the developer and founder behind Auralink Studio. My journey into tech wasn't traditional. Before becoming a developer, I worked as a truck driver, where I learned the value of hard work, consistency, and doing things right.";
+  "I'm Henry Garrido, the developer and founder behind Auralink Studio. I've spent the last four years in tech, working alongside designers, marketers, and engineers to build websites and digital marketing that connect businesses with their customers.";
 const STORY_PARAGRAPHS = [
-  'Today, I specialize in web development and digital marketing, with professional experience working alongside designers, marketers, and engineers to build digital experiences that connect businesses with their customers.',
-  'I started Auralink Studio to bring that same level of care and attention to businesses of all sizes. I know how much work goes into building something of your own, and I believe your website should reflect that effort.',
+  "I build websites on WordPress, Shopify, and Astro, run email marketing in Klaviyo, and manage Meta ads. Because I handle all of it, your project doesn't get passed between a designer, a developer, and a marketer.",
+  'I started Auralink Studio to bring that experience to businesses of all sizes. I know how much work goes into building something of your own, and I believe your website should reflect that effort.',
   "Whether you're starting from scratch or improving what you've already built, my goal is to understand your business, create something you're proud of, and help you build a stronger presence online.",
 ];
 /** The city as the contact line under the story gives it. */
