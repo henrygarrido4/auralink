@@ -153,9 +153,10 @@ export const contactRoutes = {
  * speaks in its paragraph and is named on the card over the photo, with the city (`basedIn`) under
  * the name. The card had a "Founder" line between the two until the owner asked for it off
  * (2026-11-22). The owner gave the name for that paragraph on 2026-11-22 ("I'm Henry Garrido,
- * founder of Auralink Studio"); the privacy policy (src/data/privacy.ts) spells the legal name
- * Henrry Garrido. The About page still speaks in the first person without a name. Without `name`
- * the card is hidden and the paragraph says "I'm the founder".
+ * founder of Auralink Studio"). On 2026-12-05 the owner settled the spelling: "Henry Garrido" on
+ * every public page, the privacy policy (src/data/privacy.ts) included. The About page's story
+ * (src/components/sections/AboutStory.astro) names him too, in its own copy. Without `name` the
+ * card is hidden and the paragraph says "I'm the founder".
  */
 export const owner: { readonly name?: string } = {
   name: 'Henry Garrido',

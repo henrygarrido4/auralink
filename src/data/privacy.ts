@@ -88,7 +88,7 @@ export const privacySections: readonly PolicySection[] = [
     blocks: [
       {
         paragraph: [
-          `This policy covers ${domain}, the website of ${site.name} ("we" and "us"), a web design, development, and marketing studio based in ${based}. ${site.name} is owned and operated by Henrry Garrido.`,
+          `This policy covers ${domain}, the website of ${site.name} ("we" and "us"), a web design, development, and marketing studio based in ${based}. ${site.name} is owned and operated by Henry Garrido.`,
         ],
       },
       {
