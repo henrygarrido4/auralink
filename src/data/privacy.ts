@@ -16,8 +16,8 @@ import { businessLocation, contactDetails, contactRoutes, site } from './site';
  * added to the head (src/layouts/BaseLayout.astro) and the lead signal (src/lib/lead-tracking.ts),
  * and on 2026-12-05 (audit item S1-1), when the form began sending the package chosen and how the
  * visit arrived (src/lib/attribution.ts), Calendly began receiving the visit's campaign tags, and
- * phone and email link clicks became events. That wording is proposed and awaits the owner's
- * approval before it is deployed.
+ * phone and email link clicks became events. The owner approved that wording for deployment on
+ * 2026-12-05 (board comment on the Website Audit task).
  */
 
 /** Where the page lives, and its name in navigation: the footer link and the hero's eyebrow. */
@@ -68,9 +68,8 @@ const based = `${businessLocation.region}, ${businessLocation.country}`;
 /** Read before the sections: when the policy applies, then the answer in brief. */
 export const privacyIntro: readonly PolicyBlock[] = [
   {
-    // Proposed with audit item S1-1 (2026-12-05): this date and the wording on the attribution
-    // fields, the tags passed to Calendly, and contact-click events need the owner's approval
-    // before merge; set the date to the day the change is deployed.
+    // Audit item S1-1: the wording on the attribution fields, the tags passed to Calendly, and
+    // contact-click events was approved by the owner and deployed on 2026-12-05, this date.
     paragraph: ['Effective date: December 5, 2026.'],
   },
   {
