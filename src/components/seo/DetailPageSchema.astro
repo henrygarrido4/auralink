@@ -7,7 +7,9 @@ import { site } from '@/data/site';
  * itself (a `Service` with the studio as provider, or a `WebPage` for an industry, whose
  * `audience` is that kind of business), the breadcrumb from the home page through the hub, and
  * the four visible questions and answers as a `FAQPage`. Facts about the studio come from
- * `site`; no rating, review, price, area served, or result is stated.
+ * `site`; no rating, review, price, area served, or result is stated. The studio is referred to by
+ * the `@id` the home page's Organization carries (HomePageSchema.astro), with its name and address
+ * repeated, so both pages describe one entity (audit item F16, 2026-12-05).
  */
 interface Props {
   kind: 'service' | 'industry';
@@ -21,7 +23,12 @@ interface Props {
 
 const { kind, name, description, hub, faqs } = Astro.props;
 const url = new URL(Astro.url.pathname, site.url).href;
-const organization = { '@type': 'Organization', name: site.name, url: site.url };
+const organization = {
+  '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  url: `${site.url}/`,
+};
 
 const subject =
   kind === 'service'

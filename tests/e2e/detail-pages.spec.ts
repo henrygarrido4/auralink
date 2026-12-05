@@ -120,11 +120,13 @@ test.describe('questions', () => {
     await page.goto(serviceRoutes[1].route);
     const service = (await graph(page)).find((node) => node['@type'] === 'Service') as {
       name: string;
-      provider: { name: string };
+      provider: { '@id': string; name: string };
       url: string;
     };
     expect(service.name).toBe(serviceCardById(servicePages[1].card).title);
     expect(service.provider.name).toBe(site.name);
+    // The same entity as the home page's Organization (audit item F16).
+    expect(service.provider['@id']).toBe(`${site.url}/#organization`);
     expect(service.url).toBe(`${site.url}${serviceRoutes[1].route}`);
 
     await page.goto(industryRoutes[2].route);

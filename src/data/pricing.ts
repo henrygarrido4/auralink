@@ -50,6 +50,17 @@ export const pricingInquiry: Required<NavItem> = {
   href: contactRoutes.page,
 };
 
+/** What a visitor can name in the inquiry form's package field: a package, or Website Care. */
+export type InquiryPackageId = PricingPackageId | 'website-care';
+
+/**
+ * The contact page for one offer: `/contact/?package=<id>` (audit item S1-1, C-10, 2026-12-05). The
+ * package and Website Care buttons link here, so the inquiry form arrives with that offer chosen in
+ * its package field (src/lib/inquiry-form.ts) and the choice is sent with the message. Still the
+ * page itself, not a tab, as above.
+ */
+export const inquiryHref = (id: InquiryPackageId) => `${pricingInquiry.href}?package=${id}`;
+
 /** US dollars with no cents: `$1,095`. The same formatter serves the cards and the table. */
 export const formatPrice = (amount: number) =>
   new Intl.NumberFormat('en-US', {
@@ -251,6 +262,8 @@ export interface CareGroup {
  * note on hosting elsewhere restate the conditions of the brief of 2026-11-20 in fewer words.
  */
 export const websiteCare = {
+  /** The plan's id in the contact page's `?package=` parameter (`inquiryHref`). */
+  id: 'website-care',
   eyebrow: 'After launch',
   heading: "We'll take care of your website.",
   intro:
@@ -414,3 +427,14 @@ export const pricingCta = {
 
 /* The head is within the limits the SEO suite enforces, checked at build like the detail pages'. */
 checkPageHead({ ...pricingHead, slug: 'pricing' });
+
+/**
+ * The inquiry form's package field (ProjectInquiryForm.astro): the three packages and Website Care
+ * by name, with no price (prices are shown on the pricing page only). The name is the value Netlify
+ * receives; the id is what `?package=` names.
+ */
+export const inquiryPackages: readonly { readonly id: InquiryPackageId; readonly name: string }[] =
+  [
+    ...pricingPackages.map(({ id, name }) => ({ id, name })),
+    { id: websiteCare.id, name: 'Website Care' },
+  ];

@@ -3,6 +3,7 @@ import {
   comparisonRows,
   comparisonSection,
   formatPrice,
+  inquiryHref,
   moreServices,
   packagesSection,
   paymentNote,
@@ -149,7 +150,9 @@ test.describe('packages', () => {
       // Hosting is said once, under the cards; the welcome series is in no card.
       await expect(card).not.toContainText(/hosting|welcome|email series/i);
       const button = card.getByRole('link', { name: pkg.cta, exact: true });
-      await expect(button).toHaveAttribute('href', pricingInquiry.href);
+      // The contact page with the package named, so the form arrives with it chosen (S1-1).
+      await expect(button).toHaveAttribute('href', inquiryHref(pkg.id));
+      expect(inquiryHref(pkg.id)).toBe(`${pricingInquiry.href}?package=${pkg.id}`);
       await expect(button).toBeVisible();
       // The lit primary on the studio pick, the outline on the other two.
       await expect(button).toHaveClass(pkg.featured ? /\bbtn-primary\b/ : /\bbtn-outline\b/);
@@ -340,11 +343,11 @@ test.describe('Website Care', () => {
     // Hosting elsewhere stays the alternative.
     await expect(panel).toContainText(`Prefer another host? ${care.elsewhere}`);
 
-    // One button, the lit primary, to the inquiry page.
+    // One button, the lit primary, to the inquiry page with Website Care named (S1-1).
     const links = section.getByRole('link');
     await expect(links).toHaveCount(1);
     await expect(links.first()).toHaveText(care.cta);
-    await expect(links.first()).toHaveAttribute('href', pricingInquiry.href);
+    await expect(links.first()).toHaveAttribute('href', '/contact/?package=website-care');
     await expect(links.first()).toHaveClass(/\bbtn-primary\b/);
 
     // The near-black panel on the white page, with a white heading.

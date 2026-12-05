@@ -378,7 +378,8 @@ export type ServicesPageCardId = 'local-seo' | 'meta-google-ads' | 'gohighlevel'
 
 /**
  * Cards for the services page (owner, 2026-11-19). They are not catalogue services, so they stay
- * off the home page and the inquiry form. Since 2026-11-20 each has its own
+ * off the home page. Since 2026-12-05 they are boxes on the inquiry form too, like every service
+ * page (audit item S1-1, F08), so a lead can say it came for one. Since 2026-11-20 each has its own
  * page (src/data/service-pages/, at its `href`, which the card and the footer link to), like the
  * six home cards. The sentences describe the work and wait for the owner to confirm the wording.
  */

@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from './fixtures';
 import { privacyHero, privacyPage } from '../../src/data/privacy';
-import { contactDetails, contactRoutes, serviceCards } from '../../src/data/site';
+import {
+  contactDetails,
+  contactRoutes,
+  serviceCards,
+  servicesPageCards,
+} from '../../src/data/site';
 import { watchConsole } from './console';
 import { builtRoutes } from './routes';
 
@@ -165,12 +170,14 @@ test('the form keeps the Netlify contract, is in the built HTML, and the thank-y
   for (const optional of ['Business name', 'Phone', 'Current website']) {
     await expect(page.getByLabel(optional)).not.toHaveAttribute('required', /.*/);
   }
-  // The services as boxes, several of which can be ticked, and one more for the undecided.
+  // The services as boxes, one per service page, several of which can be ticked, and one more
+  // for the undecided (every service page since 2026-12-05, audit item S1-1).
+  const cards = [...serviceCards, ...servicesPageCards];
   const boxes = inquiry.getByRole('checkbox');
   expect(await boxes.evaluateAll((els) => els.map((el) => (el as HTMLInputElement).name))).toEqual(
-    Array(serviceCards.length + 1).fill('services'),
+    Array(cards.length + 1).fill('services'),
   );
-  for (const card of serviceCards) {
+  for (const card of cards) {
     await expect(inquiry.getByRole('checkbox', { name: card.title, exact: true })).toHaveCount(1);
   }
   await expect(inquiry.getByRole('checkbox', { name: 'Not sure yet' })).toHaveCount(1);
@@ -857,12 +864,18 @@ test('a message that finishes sending behind the booking tab moves no focus and 
 test('an accepted message and a booked call each signal one lead to Tag Manager, and nothing else does', async ({
   page,
 }) => {
-  /** The leads on `dataLayer`, as the container reads them (src/lib/lead-tracking.ts). */
+  /**
+   * The leads on `dataLayer`, as the container reads them (src/lib/lead-tracking.ts), each without
+   * its random `event_id`, which tests/e2e/attribution.spec.ts checks.
+   */
   const leads = () =>
     page.evaluate(() =>
-      ((window as unknown as { dataLayer?: unknown[] }).dataLayer ?? []).filter(
-        (entry) => (entry as { event?: unknown } | null)?.event === 'generate_lead',
-      ),
+      ((window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [])
+        .filter((entry) => (entry as { event?: unknown } | null)?.event === 'generate_lead')
+        .map((entry) => {
+          const { event_id: _id, ...rest } = entry as Record<string, unknown>;
+          return rest;
+        }),
     );
   await page.goto(contactRoutes.sendMessage);
   expect(await leads(), 'no lead on arrival').toEqual([]);
@@ -913,7 +926,7 @@ test('the service pills work from the keyboard and show focus and choice', async
   browserName,
 }) => {
   await page.goto(contactRoutes.sendMessage);
-  const box = page.getByRole('checkbox', { name: 'Email & Automation' });
+  const box = page.getByRole('checkbox', { name: 'SEO', exact: true });
   const pill = page.locator('label').filter({ has: box });
   await page.getByLabel('What kind of business do you run?').focus();
   // Through the pills in order: Custom Websites, WordPress Websites, Shopify Stores, then this one.

@@ -2,8 +2,18 @@
 import Button from '@/components/ui/Button.astro';
 import Eyebrow from '@/components/ui/Eyebrow.astro';
 import Icon from '@/components/ui/Icon.astro';
+import { inquiryPackages } from '@/data/pricing';
 import { privacyPage } from '@/data/privacy';
-import { contactDetails, contactRoutes, industries, serviceCards } from '@/data/site';
+import {
+  contactDetails,
+  contactRoutes,
+  industries,
+  serviceCards,
+  servicesPageCards,
+  type ServiceCardId,
+  type ServicesPageCardId,
+} from '@/data/site';
+import { ATTRIBUTION_PARAMS } from '@/lib/attribution';
 
 /**
  * The project inquiry form on the contact page: a Netlify form, since 2026-11-20 the "Send a
@@ -12,10 +22,19 @@ import { contactDetails, contactRoutes, industries, serviceCards } from '@/data/
  * services and kinds of business in place of that agency's trades. It asks for what qualifying an
  * inquiry needs and nothing more: a name and an email address, the business and an optional phone
  * number for the free call the site offers, the kind of business (`industries`), the services the
- * visitor is interested in (`serviceCards`, plus "Not sure yet", as several boxes rather than one
- * choice, since the studio offers email and search work alongside websites), the current website,
- * and the message. Only the name, the email address, and the message are required. The website
- * field takes any text, so "mybusiness.com" is not refused.
+ * visitor is interested in (every service page's card, `serviceCards` and `servicesPageCards`,
+ * plus "Not sure yet", as several boxes rather than one choice), the package or plan they are
+ * considering, the current website, and the message. Only the name, the email address, and the
+ * message are required. The website field takes any text, so "mybusiness.com" is not refused.
+ *
+ * Since 2026-12-05 (audit item S1-1): the boxes cover all nine service pages, Local SEO, Meta and
+ * Google ads, and GoHighLevel among them, in the order a visitor reads the offer (websites, then
+ * search, ads, and follow-up); each box's value is still its card's title, so the six that were
+ * there before arrive in Netlify as they always have. The package field names the three packages
+ * and Website Care without prices; a pricing button opens the page with its offer chosen
+ * (`?package=`, `inquiryHref` in src/data/pricing.ts), and the visitor can change it. Hidden
+ * fields carry where the visit came from (`utm_*`, `fbclid`, `landing_page`, src/lib/attribution.ts),
+ * filled by the script as the message is sent; they are declared here so Netlify detects them.
  *
  * The form posts without leaving the page (src/lib/inquiry-form.ts): the script validates it,
  * sends it to Netlify in the background, and swaps the panel to the confirmation below, which
@@ -56,8 +75,34 @@ const checkbox =
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-secondary';
 
-/** The services a visitor can tick: the home page's service cards, and a way out of choosing. */
-const interests = [...serviceCards.map((card) => card.title), 'Not sure yet'];
+/**
+ * The services a visitor can tick, one per service page, in reading order, then a way out of
+ * choosing. A card left out of this order fails the build, so a new service page cannot be missed.
+ */
+const interestOrder: readonly (ServiceCardId | ServicesPageCardId)[] = [
+  'custom-websites',
+  'wordpress-websites',
+  'shopify-stores',
+  'seo',
+  'local-seo',
+  'aeo-geo',
+  'meta-google-ads',
+  'email-automation',
+  'gohighlevel',
+];
+const cards = [...serviceCards, ...servicesPageCards];
+const unlisted = cards.filter((card) => !interestOrder.includes(card.id));
+if (unlisted.length || interestOrder.length !== cards.length) {
+  throw new Error(
+    `ProjectInquiryForm: the interest order must list every service card once (missing: ${unlisted
+      .map((card) => card.id)
+      .join(', ')}).`,
+  );
+}
+const interests = [
+  ...interestOrder.map((id) => cards.find((card) => card.id === id)!.title),
+  'Not sure yet',
+];
 ---
 
 <div data-inquiry class="text-base-content">
@@ -88,6 +133,11 @@ const interests = [...serviceCards.map((card) => card.title), 'Not sure yet'];
         Leave this empty: <input name="company-website" tabindex="-1" autocomplete="off" />
       </label>
     </p>
+    {/* Where the visit came from; filled by the script as the message is sent, empty without it. */}
+    {ATTRIBUTION_PARAMS.map((param) => (
+      <input type="hidden" name={param} value="" data-attribution={param} />
+    ))}
+    <input type="hidden" name="landing_page" value="" data-attribution="landing_page" />
 
     <div class="grid gap-6 sm:grid-cols-2">
       <div class="grid gap-2">
@@ -166,6 +216,20 @@ const interests = [...serviceCards.map((card) => card.title), 'Not sure yet'];
         ))}
       </div>
     </fieldset>
+
+    <div class="grid gap-2">
+      <label for="inquiry-package" class={label}>
+        Which package are you considering?
+      </label>
+      <select id="inquiry-package" name="package" class={`select h-12 ${control}`}>
+        <option value="">Not sure yet</option>
+        {inquiryPackages.map((option) => (
+          <option value={option.name} data-package-id={option.id}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+    </div>
 
     <div class="grid gap-2">
       <label for="inquiry-website" class={label}>

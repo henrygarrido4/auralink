@@ -13,7 +13,11 @@ import { businessLocation, contactDetails, contactRoutes, site } from './site';
  * the account settings checked on 2026-11-22; what only the owner could say is in the owner's
  * answers of that day (docs/content-strategy.md, "Verified facts"). When a practice changes,
  * change this copy and the effective date together, as on 2026-11-26, when Microsoft Clarity was
- * added to the head (src/layouts/BaseLayout.astro) and the lead signal (src/lib/lead-tracking.ts).
+ * added to the head (src/layouts/BaseLayout.astro) and the lead signal (src/lib/lead-tracking.ts),
+ * and on 2026-12-05 (audit item S1-1), when the form began sending the package chosen and how the
+ * visit arrived (src/lib/attribution.ts), Calendly began receiving the visit's campaign tags, and
+ * phone and email link clicks became events. That wording is proposed and awaits the owner's
+ * approval before it is deployed.
  */
 
 /** Where the page lives, and its name in navigation: the footer link and the hero's eyebrow. */
@@ -64,7 +68,10 @@ const based = `${businessLocation.region}, ${businessLocation.country}`;
 /** Read before the sections: when the policy applies, then the answer in brief. */
 export const privacyIntro: readonly PolicyBlock[] = [
   {
-    paragraph: ['Effective date: November 26, 2026.'],
+    // Proposed with audit item S1-1 (2026-12-05): this date and the wording on the attribution
+    // fields, the tags passed to Calendly, and contact-click events need the owner's approval
+    // before merge; set the date to the day the change is deployed.
+    paragraph: ['Effective date: December 5, 2026.'],
   },
   {
     paragraph: [
@@ -101,7 +108,12 @@ export const privacySections: readonly PolicySection[] = [
         blocks: [
           {
             paragraph: [
-              'The contact form asks for your name, your email address, and a few sentences about your project. You can also give your business name, a phone number, the kind of business you run, the services you are interested in, and your current website.',
+              'The contact form asks for your name, your email address, and a few sentences about your project. You can also give your business name, a phone number, the kind of business you run, the services you are interested in, the package you are considering, and your current website.',
+            ],
+          },
+          {
+            paragraph: [
+              'The form also sends, without your typing it, how you arrived at the site: the campaign tags in the link you followed (for example from one of our ads), the click ID Meta adds to links from Facebook and Instagram, and the first page you visited. Your browser keeps these in its session storage until you close the tab, so we can tell which campaigns lead to inquiries.',
             ],
           },
         ],
@@ -111,7 +123,7 @@ export const privacySections: readonly PolicySection[] = [
         blocks: [
           {
             paragraph: [
-              `The booking calendar on our contact page is Calendly's. When you book a discovery call, Calendly collects your name, email address, chosen time, time zone, and any answer you give about your business and what you'd like help with. The call takes place on ${contactDetails.booking.platform}.`,
+              `The booking calendar on our contact page is Calendly's. When you book a discovery call, Calendly collects your name, email address, chosen time, time zone, and any answer you give about your business and what you'd like help with. The call takes place on ${contactDetails.booking.platform}. If you arrived through a link with campaign tags, we pass those tags to Calendly so the booking records how you found us.`,
             ],
           },
         ],
@@ -141,7 +153,7 @@ export const privacySections: readonly PolicySection[] = [
           },
           {
             paragraph: [
-              'When you send the form or book a call, we tell Google Analytics, Meta, and Clarity which action occurred. The lead event does not include your name, email address, phone number, or message.',
+              'When you send the form or book a call, we tell Google Analytics, Meta, and Clarity which action occurred, and when you tap our phone number or email address, we tell Google Analytics and Meta that you did. These events do not include your name, email address, phone number, or message.',
             ],
           },
           {

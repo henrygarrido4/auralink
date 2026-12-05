@@ -3,7 +3,7 @@ import DetailSection from '@/components/sections/DetailSection.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
-import { formatPrice, packagesSection, pricingInquiry, pricingPackages } from '@/data/pricing';
+import { formatPrice, inquiryHref, packagesSection, pricingPackages } from '@/data/pricing';
 
 /**
  * The three website packages of the pricing page (src/data/pricing.ts: the owner's briefs of
@@ -123,7 +123,7 @@ const titleId = `${id}-title`;
           <div class="mt-auto pt-8">
             {featured ? (
               <Button
-                href={pricingInquiry.href}
+                href={inquiryHref(pkg.id)}
                 block
                 aura="hover"
                 class="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral"
@@ -131,7 +131,7 @@ const titleId = `${id}-title`;
                 {pkg.cta}
               </Button>
             ) : (
-              <Button href={pricingInquiry.href} variant="secondary" block>
+              <Button href={inquiryHref(pkg.id)} variant="secondary" block>
                 {pkg.cta}
               </Button>
             )}

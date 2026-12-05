@@ -19,8 +19,16 @@
  * (no connection, or an error from the server) an alert appears above the button and takes
  * focus, nothing the visitor typed is lost, and no lead is signalled. A visually hidden live
  * region announces each step. Nothing is logged.
+ *
+ * Since 2026-12-05 (audit item S1-1) the form also says where the visit came from and which offer
+ * the visitor chose. As it is sent, its hidden attribution fields (`[data-attribution]`) take the
+ * visit's campaign tags and landing page (src/lib/attribution.ts); empty ones are sent empty. When
+ * the page's address names a package (`?package=starter`, from a pricing button), that option of
+ * the package field is chosen, and stays the field's default, so "Send another message" keeps it;
+ * the visitor can choose another.
  */
 
+import { getAttribution, type AttributionField } from './attribution';
 import { trackLead } from './lead-tracking';
 
 /** Where the form is posted. Netlify accepts a form at any path of the site that exists. */
@@ -48,6 +56,29 @@ function describe(field: Field, id: string, add: boolean): void {
   if (add) ids.push(id);
   if (ids.length) field.setAttribute('aria-describedby', ids.join(' '));
   else field.removeAttribute('aria-describedby');
+}
+
+/** Fills the hidden attribution fields from the visit's record. */
+function fillAttribution(form: HTMLFormElement): void {
+  const attribution = getAttribution();
+  for (const field of form.querySelectorAll<HTMLInputElement>('input[data-attribution]')) {
+    field.value = attribution[field.dataset.attribution as AttributionField] ?? '';
+  }
+}
+
+/** Other spellings of a package id: `care`, as the Meta proposal's links write it (CR-03). */
+const PACKAGE_ALIASES: Readonly<Record<string, string>> = { care: 'website-care' };
+
+/** Chooses the package the address names (`?package=<id>`), as the field's default. */
+function choosePackage(form: HTMLFormElement): void {
+  const named = new URLSearchParams(location.search).get('package')?.trim().toLowerCase();
+  if (!named) return;
+  const id = PACKAGE_ALIASES[named] ?? named;
+  for (const option of form.querySelectorAll<HTMLOptionElement>('option[data-package-id]')) {
+    if (option.dataset.packageId !== id) continue;
+    option.defaultSelected = true;
+    option.selected = true;
+  }
 }
 
 /** The posted body: every field as the browser would send it, URL-encoded. */
@@ -130,6 +161,7 @@ function enhance(form: HTMLFormElement): void {
     alert.hidden = true;
     setBusy(true);
     announce('Sending your message…');
+    fillAttribution(form);
     const data = new FormData(form);
     try {
       const response = await fetch(ENDPOINT, {
@@ -143,6 +175,9 @@ function enhance(form: HTMLFormElement): void {
       failed();
     }
   };
+
+  choosePackage(form);
+  fillAttribution(form);
 
   // From here the script validates, so the browser's own bubbles stay out of the way.
   form.noValidate = true;
