@@ -159,10 +159,13 @@ test('the bottom row links to the privacy policy, a page of its own', async ({ p
 
 test('an industry footer link lands on that industry page', async ({ page }) => {
   await page.goto('/');
-  await page
+  const dental = page
     .getByRole('navigation', { name: 'Footer industries' })
-    .getByRole('link', { name: 'Dental', exact: true })
-    .click();
+    .getByRole('link', { name: 'Dental', exact: true });
+  // Held still first: under load the navbar's collapse and scroll anchoring could move the link
+  // between the scroll and the tap, so the tap missed it in mobile WebKit (scroll.ts).
+  await scrollToRest(dental);
+  await dental.click();
   await expect(page).toHaveURL(/\/industries\/dental\/$/);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Dental');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
