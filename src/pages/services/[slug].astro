@@ -7,8 +7,10 @@ import DetailModule from '@/components/sections/DetailModule.astro';
 import DetailProcess from '@/components/sections/DetailProcess.astro';
 import DetailFaq from '@/components/sections/DetailFaq.astro';
 import DetailInvitation from '@/components/sections/DetailInvitation.astro';
+import HeroActions from '@/components/ui/HeroActions.astro';
+import { bookingTrustLine, heroBooking } from '@/data/site';
 import DetailPageSchema from '@/components/seo/DetailPageSchema.astro';
-import { serviceCardById } from '@/data/detail-pages';
+import { serviceCardById, serviceHero } from '@/data/detail-pages';
 import { servicePages } from '@/data/service-pages';
 
 /**
@@ -27,6 +29,7 @@ export function getStaticPaths() {
 
 const { page } = Astro.props;
 const card = serviceCardById(page.card);
+const hero = serviceHero(page.card);
 const hub = { label: 'Services', href: '/services/' };
 ---
 
@@ -47,7 +50,14 @@ const hub = { label: 'Services', href: '/services/' };
     title={page.title}
     highlight={page.highlight}
     description={page.description}
-  />
+  >
+    <HeroActions
+      slot="actions"
+      primary={heroBooking}
+      secondary={hero.secondary}
+      trust={bookingTrustLine[hero.trust]}
+    />
+  </PageIntro>
   <DetailIntro id="fit" introduction={page.introduction} />
   <DetailDeliverables id="deliverables" deliverables={page.deliverables} />
   <DetailModule id="approach" module={page.module} />

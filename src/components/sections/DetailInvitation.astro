@@ -7,7 +7,9 @@ import type { Invitation } from '@/data/detail-pages';
  * The page-specific invitation that closes a detail page's main content, straight before the
  * shared contact banner, whose "Book a free call" is the button: a heading in the page's own terms, a
  * sentence, and, in a card beside them from lg, what is useful to share in a first message, so a
- * visitor knows what to bring. It promises no response time, price, or availability. Plain HTML.
+ * visitor knows what to bring. On service pages the heading is followed by a few links worth
+ * reading before getting in touch (`invitation.links`). It promises no response time, price, or
+ * availability. Plain HTML.
  */
 interface Props {
   id: string;
@@ -21,12 +23,33 @@ const titleId = `${id}-title`;
 <section id={id} aria-labelledby={titleId} class="bg-base-300/70">
   <div class="mx-auto max-w-site px-6 py-14 lg:px-8 lg:py-20">
     <div class="grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16 xl:gap-24">
-      <SectionHeading
-        id={titleId}
-        eyebrow="Next step"
-        heading={invitation.heading}
-        intro={invitation.text}
-      />
+      <div class="min-w-0">
+        <SectionHeading
+          id={titleId}
+          eyebrow="Next step"
+          heading={invitation.heading}
+          intro={invitation.text}
+        />
+        {/*
+         * Pages worth reading first (audit item S1-2 §0 M2, 2026-12-05), in the style of a question's
+         * answer link (DetailFaq.astro): bold, with an arrow, each a 44px target.
+         */}
+        {invitation.links && invitation.links.length > 0 && (
+          <ul role="list" class="mt-6 grid gap-1">
+            {invitation.links.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-base-content underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral"
+                >
+                  {link.label}
+                  <Icon name="arrow-right" class="size-4 shrink-0" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <div class="detail-card min-w-0 p-6 sm:p-8">
         <p class="flex items-center gap-3 text-sm font-bold tracking-[0.16em] text-base-content/70 uppercase">
           <span class="h-0.5 w-6 shrink-0 bg-primary" aria-hidden="true"></span>

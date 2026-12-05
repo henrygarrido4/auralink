@@ -16,7 +16,7 @@ export const aeoGeo: ServicePage = {
     heading: 'For businesses whose customers ask questions before they choose.',
     lead: 'Answer engine optimization (AEO) makes your pages the kind that search features and assistants quote when someone asks a direct question. Generative engine optimization (GEO) makes your business easy for AI systems to understand and describe accurately. Both rest on clear, genuinely useful content.',
     paragraphs: [
-      'Neither is a trick or a special file: Google states that its AI features need no extra markup, only indexable, helpful pages with structured data that matches them. The work extends SEO; if the site is not yet technically sound, we start there.',
+      'Neither is a trick or a special file: Google states that its AI features need no extra markup, only indexable, helpful pages with structured data that matches them. The work extends SEO; if the site is not yet technically sound, we start there. Our own site follows the same approach: it says plainly that Auralink Studio is based in Houston, Texas, what we offer, and what our website packages cost.',
     ],
     aside: {
       heading: 'When it fits',
@@ -149,11 +149,16 @@ export const aeoGeo: ServicePage = {
         question: 'How does this relate to SEO?',
         answer:
           "It builds on it. SEO gets a page indexed and matched to a search; AEO and GEO make its answers clear enough to quote and the business's facts consistent enough to describe correctly.",
+        link: { label: 'How our SEO service works', href: '/services/seo/' },
       },
       {
         question: 'Is this suitable for a small business?',
         answer:
           'Yes, especially one whose customers ask practical questions before choosing. Answering them plainly helps people, search features, and assistants alike.',
+        link: {
+          label: 'For a local business, start with Local SEO and your Google Business Profile',
+          href: '/services/local-seo/',
+        },
       },
       {
         question: 'Can you work with our existing content?',
@@ -174,6 +179,10 @@ export const aeoGeo: ServicePage = {
       'Your website address',
       'The five questions customers ask before they choose you',
       'Anything an assistant or search result currently gets wrong about you',
+    ],
+    links: [
+      { label: 'Answers for law firms', href: '/industries/lawyers-law-firms/' },
+      { label: 'See how we built our own website', href: '/work/#auralink-studio' },
     ],
   },
 };

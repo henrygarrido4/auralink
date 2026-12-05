@@ -159,6 +159,76 @@ test('an industry page recommends three or four services, each linked to its own
   }
 });
 
+/**
+ * The links a service page adds (audit item S1-4, 2026-12-05, S1-2 §3): its invitation's pages
+ * worth reading first and its questions' answer links, every one a page that is built (200) and,
+ * for /work/, an anchor that exists there, with a concept called a concept. Every service page now
+ * names the city and links to at least two pages beyond the home page, the hub, and contact.
+ */
+test('a service page names the city and links on to related pages that exist', async ({ page }) => {
+  test.setTimeout(serviceRoutes.length * 4_000);
+  const checked = new Map<string, number>();
+  for (const { page: service, route } of serviceRoutes) {
+    await test.step(route, async () => {
+      await page.goto(route);
+      await expect(page.locator('main')).toContainText('Houston');
+      const invitation = page.locator('#next-step');
+      const expected = service.invitation.links ?? [];
+      expect(expected.length, 'two to four pages worth reading').toBeGreaterThanOrEqual(2);
+      expect(expected.length).toBeLessThanOrEqual(4);
+      const links = invitation.getByRole('list').first().getByRole('link');
+      await expect(links).toHaveText(expected.map((link) => link.label));
+      const answers = service.faqs.items.flatMap((faq) => (faq.link ? [faq.link] : []));
+      for (const [index, link] of expected.entries()) {
+        await expect(links.nth(index)).toHaveAttribute('href', link.href);
+      }
+      const onward = new Set(
+        [...expected, ...answers]
+          .map((link) => link.href.split('#')[0])
+          .filter((href) => !['/', '/services/', '/contact/', ''].includes(href)),
+      );
+      expect(onward.size, 'at least two onward pages').toBeGreaterThanOrEqual(2);
+      for (const link of [...expected, ...answers]) {
+        if (link.href.startsWith('/work/')) expect(link.label).toMatch(/concept|our own website/i);
+        const [path, anchor] = link.href.split('#');
+        if (!checked.has(path)) checked.set(path, (await page.request.get(path)).status());
+        expect(checked.get(path), `${link.href} is built`).toBe(200);
+        if (anchor) {
+          const html = await (await page.request.get(path)).text();
+          expect(html, `${link.href}: the anchor exists`).toContain(`id="${anchor}"`);
+        }
+      }
+    });
+  }
+});
+
+/**
+ * Since S1-4 the industry pages can recommend the services page's cards too (S1-2 §7): Local SEO
+ * on the seven priority pages, and Meta + Google Ads on three of them.
+ */
+test('the priority industry pages recommend Local SEO, and three of them Meta + Google Ads', async ({
+  page,
+}) => {
+  const ads = ['construction-home-services', 'med-spas-salons-wellness', 'automotive'];
+  const priority = [
+    ...ads,
+    'dental',
+    'healthcare-medical',
+    'lawyers-law-firms',
+    'veterinary-pet-care',
+  ];
+  for (const slug of priority) {
+    await test.step(slug, async () => {
+      await page.goto(`/industries/${slug}/`);
+      const services = page.locator('#services');
+      await expect(services.locator('a[href="/services/local-seo/"]')).toHaveCount(1);
+      await expect(services.locator('a[href="/services/meta-google-ads/"]')).toHaveCount(
+        ads.includes(slug) ? 1 : 0,
+      );
+    });
+  }
+});
+
 test('a service page lists four to six deliverables and a four-step process', async ({ page }) => {
   for (const { page: service, route } of serviceRoutes) {
     await test.step(route, async () => {

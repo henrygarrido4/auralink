@@ -34,10 +34,14 @@ const steps = [
   },
 ];
 
-/** Where to look before deciding: the hub pages the contact page already pointed to. */
+/**
+ * Where to look before deciding: the two hubs, and since audit item S1-4 (2026-12-05) the prices,
+ * linked without a figure.
+ */
 const explore = [
   { label: 'Explore our services', href: '/services/' },
-  { label: 'See who we work with', href: '/industries/' },
+  { label: 'See the industries we build for', href: '/industries/' },
+  { label: 'See website packages and prices', href: '/pricing/' },
 ];
 
 const card = 'rounded-md border border-base-300 bg-base-100 p-6 text-base-content shadow-sm sm:p-8';
@@ -68,7 +72,7 @@ const focusRing =
   <div class={card}>
     <h2 class={heading}>Still exploring?</h2>
     <p class="mt-2 text-sm leading-relaxed text-base-content/75">
-      See what we do and who we work with, then come back whenever you're ready.
+      See what we do and the industries we build for, then come back whenever you're ready.
     </p>
     <ul role="list" class="mt-5 grid gap-3">
       {explore.map((link) => (

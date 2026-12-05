@@ -8,9 +8,10 @@ import DetailModule from '@/components/sections/DetailModule.astro';
 import DetailProcess from '@/components/sections/DetailProcess.astro';
 import DetailFaq from '@/components/sections/DetailFaq.astro';
 import DetailInvitation from '@/components/sections/DetailInvitation.astro';
+import HeroActions from '@/components/ui/HeroActions.astro';
 import DetailPageSchema from '@/components/seo/DetailPageSchema.astro';
 import { industryPages } from '@/data/industry-pages';
-import { industries } from '@/data/site';
+import { bookingTrustLine, heroBooking, heroSecondary, industries } from '@/data/site';
 
 /**
  * One page per kind of business in `industries` (src/data/industry-pages/, the owner's brief of
@@ -51,7 +52,14 @@ const industry = industries.find((entry) => entry.name === page.name)!;
     title={page.title}
     highlight={page.highlight}
     description={page.description}
-  />
+  >
+    <HeroActions
+      slot="actions"
+      primary={heroBooking}
+      secondary={heroSecondary.prices}
+      trust={bookingTrustLine.site}
+    />
+  </PageIntro>
   <DetailIntro id="who" introduction={page.introduction} />
   <DetailChallenges id="challenges" challenges={page.challenges} mark="bottom" />
   {page.moduleFirst && <DetailModule id="approach" module={page.module} mark="top" />}

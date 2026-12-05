@@ -37,7 +37,7 @@ const STATIC_MIN_FONT_PX = 20;
 const TILT = 2.2;
 
 const strip = (page: Page) =>
-  page.getByRole('region', { name: 'Industries we work with', exact: true });
+  page.getByRole('region', { name: 'Industries we build for', exact: true });
 const trackOf = (page: Page) => strip(page).locator('[data-industry-strip-track]');
 
 /** The marquee's play state: running, paused, or missing when it is not applied. */

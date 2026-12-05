@@ -14,7 +14,7 @@ export const shopifyStores: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For brands that sell online and want shoppers to find what fits.',
-    lead: "A Shopify store from us is a storefront built on Shopify's platform and shaped around how your customers shop: how they browse, compare, and decide, and how quickly they can buy on a phone.",
+    lead: "A Shopify store from us is a storefront built on Shopify's platform and shaped around how your customers shop: how they browse, compare, and decide, and how quickly they can buy on a phone. Auralink Studio is based in Houston, Texas; we design and build the store, then show your team how to run it.",
     paragraphs: [
       "Shopify handles hosting, payments, and checkout. We focus on what you control: structure, collection and product templates, filtering, theme customization, and the apps you need. The checkout itself is Shopify's and changes only within what your plan allows.",
     ],
@@ -165,6 +165,13 @@ export const shopifyStores: ServicePage = {
       'Your current store address or product list',
       'How customers choose between products',
       'The apps or tools you already use',
+    ],
+    links: [
+      { label: 'Email journeys for online stores', href: '/services/email-marketing/' },
+      {
+        label: 'Stores for retail and consumer brands',
+        href: '/industries/retail-consumer-brands/',
+      },
     ],
   },
 };

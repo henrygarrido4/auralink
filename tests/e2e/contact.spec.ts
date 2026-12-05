@@ -3,8 +3,10 @@ import { join } from 'node:path';
 import { expect, test, type Page } from './fixtures';
 import { privacyHero, privacyPage } from '../../src/data/privacy';
 import {
+  basedIn,
   contactDetails,
   contactRoutes,
+  primaryCta,
   serviceCards,
   servicesPageCards,
 } from '../../src/data/site';
@@ -318,6 +320,69 @@ test('the fragment chooses the tab: direct links, a click, Back, and Forward, wi
 });
 
 /**
+ * The tabs on the first screen of a phone (audit items C-14 and CR-07, S1-3 §5): the compact hero
+ * leaves its art out below sm, so at 390x844 the tab bar starts above 700px, and the address and
+ * number stay on the first screen too. From sm the hero is as before.
+ */
+test.describe('on a 390x844 phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the tabs and the direct contact pills are on the first screen', async ({ page }) => {
+    await page.route(/calendly\.com/, (route) => route.abort());
+    await page.goto('/contact/');
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = (await tablist(page).boundingBox())!;
+    expect(tabs.y, 'the tab bar starts above 700px').toBeLessThan(700);
+    for (const link of [contactDetails.email, contactDetails.phone.display]) {
+      const rect = (await hero(page).getByRole('link', { name: link }).boundingBox())!;
+      expect(rect.y + rect.height, `${link} on the first screen`).toBeLessThan(844);
+    }
+    await expect(page.locator('[data-page-hero-art]')).toBeHidden();
+  });
+});
+
+/**
+ * The navbar's call to action leads to the booking tab itself since S1-3 (`contactRoutes.bookCall`).
+ * From any page, at a phone's and a laptop's width, it opens the contact page on that tab, in view;
+ * and when an app adds its click id to that address, the address is mended as below.
+ */
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test(`at ${viewport.width}px the header's call to action opens the booking tab in view`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.route(/calendly\.com/, (route) => route.abort());
+    await page.goto('/services/seo/?utm_source=facebook&utm_medium=paid_social&fbclid=TEST123');
+    const cta = page.getByRole('banner').getByRole('link', { name: /^Book a (free )?call$/ });
+    await expect(cta).toHaveAttribute('href', contactRoutes.bookCall);
+    await cta.click();
+    await expect(page).toHaveURL(/\/contact\/#book-call$/);
+    await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+    await expect(bookPanel(page)).toBeVisible();
+    await expect(tablist(page)).toBeInViewport({ ratio: 1 });
+    expect(primaryCta.href).toBe(contactRoutes.bookCall);
+  });
+}
+
+test('the header target with a click id after its fragment is mended and opens the booking tab', async ({
+  page,
+}) => {
+  await page.route(/calendly\.com/, (route) => route.abort());
+  await page.goto(`${contactRoutes.bookCall}&fbclid=TEST123`);
+  await expect(page).toHaveURL(/\/contact\/\?fbclid=TEST123#book-call$/);
+  await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+  // Instagram's form: the fragment sent percent-encoded at the end of the last query value.
+  await page.goto(
+    `/contact/?utm_source=instagram&utm_content=bio_link${encodeURIComponent('#')}book-call`,
+  );
+  await expect(page).toHaveURL(/\/contact\/\?utm_source=instagram&utm_content=bio_link#book-call$/);
+  await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+});
+
+/**
  * Links that Facebook and Instagram change on the way in (the owner's decision, 2026-11-24).
  * Facebook adds its click id after the fragment, with "&", or with "?" when the link has no query.
  * Instagram's bio link sends the "#" percent-encoded, so the tab's name ends the last UTM value and
@@ -621,7 +686,7 @@ test('when Calendly cannot load, the panel says so and keeps the link to Calendl
   await expect(form(page)).toBeVisible();
 });
 
-test('the address and number are in the hero, whichever tab shows, and in the structured data', async ({
+test('the address, number, and city are in the hero, whichever tab shows, and in the structured data', async ({
   page,
 }) => {
   await page.goto('/contact/');
@@ -633,6 +698,14 @@ test('the address and number are in the hero, whichever tab shows, and in the st
     await expect(link).toBeVisible();
     expect((await link.boundingBox())!.height, 'a comfortable target').toBeGreaterThanOrEqual(44);
   }
+  // The city beside them (S1-4, F04): a pill that is not a link, so nothing to focus.
+  const city = hero(page).getByRole('list', { name: 'Direct contact' }).getByRole('listitem');
+  await expect(city).toHaveText([
+    contactDetails.email,
+    contactDetails.phone.display,
+    `Based in ${basedIn}`,
+  ]);
+  await expect(city.nth(2).locator('a, button, [tabindex]')).toHaveCount(0);
   await messageTab(page).click();
   await expect(mail).toBeVisible();
   await expect(phone).toBeVisible();
@@ -946,7 +1019,7 @@ test('the service pills work from the keyboard and show focus and choice', async
   await expect(pill).toHaveCSS('border-top-color', resting);
 });
 
-test('what happens next covers both ways in, with the hub links, beside the card from xl', async ({
+test('what happens next covers both ways in, with the hub and pricing links, beside the card from xl', async ({
   page,
 }) => {
   await page.goto('/contact/');
@@ -966,10 +1039,14 @@ test('what happens next covers both ways in, with the hub links, beside the card
     'href',
     '/services/',
   );
-  await expect(aside.getByRole('link', { name: 'See who we work with' })).toHaveAttribute(
-    'href',
-    '/industries/',
-  );
+  await expect(
+    aside.getByRole('link', { name: 'See the industries we build for' }),
+  ).toHaveAttribute('href', '/industries/');
+  // The prices, linked without a figure (S1-4): no price appears on the contact page.
+  await expect(
+    aside.getByRole('link', { name: 'See website packages and prices' }),
+  ).toHaveAttribute('href', '/pricing/');
+  await expect(aside).not.toContainText(/\$\d/);
 
   // Beside the card from xl (1280px), under it below.
   const [card, column] = await Promise.all([

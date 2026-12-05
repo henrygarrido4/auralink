@@ -14,7 +14,7 @@ export const customWebsites: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For businesses that know what the site needs to do.',
-    lead: 'A custom website is built by hand for your business: every page, layout, and form shaped around what your customers need to do, with no theme or page builder in the way.',
+    lead: 'A custom website is built by hand for your business: every page, layout, and form shaped around what your customers need to do, with no theme or page builder in the way. At Auralink Studio, based in Houston, Texas, the person who designs your site also writes its code.',
     paragraphs: [
       'It suits a focused business site or a landing page for one offer: light, fast, and easy to maintain, because it contains only what you use.',
     ],
@@ -147,6 +147,7 @@ export const customWebsites: ServicePage = {
         question: 'How do I choose between a custom website and WordPress?',
         answer:
           'By how often the site will change and who will change it: a few updates a year by one person points to custom, weekly publishing by a team to WordPress.',
+        link: { label: 'How a WordPress website works', href: '/services/wordpress-development/' },
       },
       {
         question: 'Can you move my existing site over?',
@@ -157,6 +158,7 @@ export const customWebsites: ServicePage = {
         question: 'What does a custom site cost to run?',
         answer:
           'A domain and hosting, with no platform licence to renew. Any support agreement you choose is the only other ongoing cost.',
+        link: { label: 'See website packages and prices', href: '/pricing/' },
       },
     ],
   },
@@ -167,6 +169,16 @@ export const customWebsites: ServicePage = {
       'Your current website address, if you have one',
       'What a visitor should be able to do',
       'Tools the site should connect to, such as booking or email',
+    ],
+    links: [
+      {
+        label: 'Websites for construction and home services',
+        href: '/industries/construction-home-services/',
+      },
+      {
+        label: 'See a concept custom website for a trucking company',
+        href: '/work/#freight-solutions',
+      },
     ],
   },
 };

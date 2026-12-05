@@ -1,12 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from './fixtures';
-import { industryPath, serviceCardById, servicePath } from '../../src/data/detail-pages';
+import {
+  industryPath,
+  serviceCardById,
+  serviceHero,
+  servicePath,
+} from '../../src/data/detail-pages';
 import { industryPages } from '../../src/data/industry-pages';
 import { pricingHead, pricingHero } from '../../src/data/pricing';
 import { privacyHero } from '../../src/data/privacy';
 import { servicePages } from '../../src/data/service-pages';
-import { industries } from '../../src/data/site';
+import { bookingTrustLine, contactRoutes, heroSecondary, industries } from '../../src/data/site';
 import { workPage } from '../../src/data/work';
 import { builtRoutes } from './routes';
 
@@ -49,7 +54,18 @@ interface HeroCopy {
    * of direct-contact links (2026-11-20). Every other page adds nothing.
    */
   after?: string[];
+  /**
+   * The call to action in the `actions` slot, between the description and the note (audit item
+   * S1-3, 2026-12-05): the tags it adds, the secondary link, and the trust line. On the service,
+   * industry, and pricing pages only.
+   */
+  actions?: { tags: string[]; secondary: { label: string; href: string }; trust: string };
+  /** Below sm the decorative art is hidden and the band is tighter (`compactOnMobile`): /contact/. */
+  compact?: boolean;
 }
+
+/** The service and industry heroes' call to action: the button's row, then the trust line. */
+const DETAIL_ACTIONS = ['DIV', 'P'];
 
 const HOME: Crumb = { label: 'Home', href: '/' };
 
@@ -71,6 +87,7 @@ const TITLES: Record<string, HeroCopy> = {
     highlight: 'your project.',
     eyebrow: 'Contact',
     after: ['UL'],
+    compact: true,
   },
   '/industries/': {
     title: 'Digital support for the way your business works.',
@@ -82,6 +99,12 @@ const TITLES: Record<string, HeroCopy> = {
     highlight: pricingHead.highlight,
     eyebrow: pricingHero.eyebrow,
     note: pricingHero.note,
+    // The price strip, then the call to action's row and its trust line.
+    actions: {
+      tags: ['DIV', ...DETAIL_ACTIONS],
+      secondary: heroSecondary.packages,
+      trust: bookingTrustLine.site,
+    },
   },
   '/privacy/': {
     title: privacyHero.title,
@@ -109,6 +132,11 @@ const TITLES: Record<string, HeroCopy> = {
           eyebrow: card.title,
           icon: card.icon,
           crumbs: [HOME, { label: 'Services', href: '/services/' }, { label: card.title }],
+          actions: {
+            tags: DETAIL_ACTIONS,
+            secondary: serviceHero(page.card).secondary,
+            trust: bookingTrustLine[serviceHero(page.card).trust],
+          },
         },
       ];
     }),
@@ -124,6 +152,11 @@ const TITLES: Record<string, HeroCopy> = {
           eyebrow: page.name,
           icon: industry.icon,
           crumbs: [HOME, { label: 'Industries', href: '/industries/' }, { label: page.name }],
+          actions: {
+            tags: DETAIL_ACTIONS,
+            secondary: heroSecondary.prices,
+            trust: bookingTrustLine.site,
+          },
         },
       ];
     }),
@@ -143,6 +176,8 @@ const WIDTHS = [320, 360, 390, 768, 1023, 1024, 1440, 1920];
 
 /** Tailwind's lg, where the art moves from under the copy to beside it. */
 const LG = 1024;
+/** Tailwind's sm breakpoint: below it the compact hero hides its art. */
+const SM = 640;
 
 /** What the art arrives with. The first three are the home orbit's keyframes. */
 const ARRIVAL = [
@@ -287,11 +322,8 @@ test('every page except the home page opens with the dark hero, straight under t
           eyebrow: eyebrow.textContent?.trim(),
           eyebrowCase: getComputedStyle(eyebrow).textTransform,
           described: !!description.textContent?.trim(),
-          // The note is a paragraph; what a page adds through the slot (a list) is not one.
-          note:
-            description.nextElementSibling?.tagName === 'P'
-              ? description.nextElementSibling.textContent?.trim()
-              : undefined,
+          // The note is the paragraph marked as one; the actions slot may come between.
+          note: section.querySelector('[data-page-hero-note]')?.textContent?.trim(),
           colours: [
             getComputedStyle(navbar).backgroundColor,
             getComputedStyle(section).backgroundColor,
@@ -329,7 +361,7 @@ test('every page except the home page opens with the dark hero, straight under t
       near(look.gap, 0, 'no gap under the navbar', 0.5);
       expect(
         look.copy,
-        'trail and icon where the page has them, then eyebrow, title, rule, description, the note where the page has one, and what the page adds after them',
+        'trail and icon where the page has them, then eyebrow, title, rule, description, the call to action and the note where the page has them, and what the page adds after them',
       ).toEqual([
         ...(expected.crumbs ? ['NAV'] : []),
         ...(expected.icon ? ['svg'] : []),
@@ -337,6 +369,7 @@ test('every page except the home page opens with the dark hero, straight under t
         'H1',
         'DIV',
         'P',
+        ...(expected.actions?.tags ?? []),
         ...(expected.note ? ['P'] : []),
         ...(expected.after ?? []),
       ]);
@@ -365,11 +398,13 @@ test('every page except the home page opens with the dark hero, straight under t
         expect(look.trail, 'no trail on a top-level page').toBeNull();
       }
       if (expected.icon) {
-        expect(look.icon, `the ${expected.icon} icon, decorative, 40px, stroke 1.5`).toEqual({
+        // 32px below sm, so a phone reaches the call to action sooner (S1-3); 40px from sm.
+        const side = page.viewportSize()!.width < SM ? 32 : 40;
+        expect(look.icon, `the ${expected.icon} icon, decorative, ${side}px, stroke 1.5`).toEqual({
           hidden: 'true',
           focusable: 'false',
           stroke: '1.5',
-          size: [40, 40],
+          size: [side, side],
           paths: pathsOf(expected.icon),
         });
       } else {
@@ -396,6 +431,33 @@ test('every page except the home page opens with the dark hero, straight under t
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(hero(page), 'the home page keeps its own hero').toHaveCount(0);
   await expect(page.locator('[data-page-hero-art]')).toHaveCount(0);
+});
+
+test('the service, industry, and pricing heroes offer a call, a quiet second link, and the trust line', async ({
+  page,
+}) => {
+  const routes = Object.entries(TITLES).filter(([, copy]) => copy.actions);
+  expect(routes.length, 'nine services, sixteen industries, and pricing').toBe(26);
+  test.setTimeout(routes.length * 2_000);
+  for (const [route, { actions }] of routes) {
+    await test.step(route, async () => {
+      await page.goto(route);
+      const band = hero(page);
+      const call = band.getByRole('link', { name: 'Book a free call', exact: true });
+      await expect(call).toHaveCount(1);
+      await expect(call).toHaveAttribute('href', contactRoutes.bookCall);
+      const second = band.getByRole('link', { name: actions!.secondary.label, exact: true });
+      await expect(second).toHaveCount(1);
+      await expect(second).toHaveAttribute('href', actions!.secondary.href);
+      await expect(band.getByText(actions!.trust, { exact: true })).toBeVisible();
+      // A link to /pricing/ by name only: no figure in any hero except the pricing page's own.
+      if (route !== '/pricing/') await expect(band).not.toContainText(/\$\d/);
+      // An in-page target exists on the page.
+      if (actions!.secondary.href.startsWith('#')) {
+        await expect(page.locator(actions!.secondary.href)).toHaveCount(1);
+      }
+    });
+  }
 });
 
 test('each title keeps its words, with the highlighted ones in yellow', async ({ page }) => {
@@ -430,6 +492,11 @@ test('the mark is the supplied artwork, whole and decorative, with nothing to fo
     await test.step(route, async () => {
       await page.goto(route);
       await expect(art(page)).toHaveAttribute('aria-hidden', 'true');
+      if (TITLES[route]?.compact && page.viewportSize()!.width < SM) {
+        // Below sm the compact hero leaves its decorative art out (S1-3), so nothing is drawn.
+        await expect(art(page)).toBeHidden();
+        return;
+      }
       const drawn = await art(page).evaluate((element) => {
         const marks = element.querySelectorAll('svg');
         const paths = marks[0].querySelectorAll('path');
@@ -486,6 +553,24 @@ test('the mark rests on the bottom edge at the right, on its rings and clear of 
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       const at = `${route} at ${width}px`;
+      if (TITLES[route].compact && width < SM) {
+        // The compact hero (S1-3): no art below sm, nothing sideways, and the page goes on 24px
+        // under the band (the contact section's pt-6), so the tabs reach the first screen.
+        await expect(art(page), `${at}: the art is left out`).toBeHidden();
+        const compact = await hero(page).evaluate((section) => ({
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          bottom: section.getBoundingClientRect().bottom,
+          after: section.nextElementSibling
+            ?.querySelector('h2, h3, p, a, button, img, label, input')
+            ?.getBoundingClientRect().top,
+        }));
+        expect(compact.overflow, `${at}: no sideways scroll`).toBeLessThanOrEqual(1);
+        expect(compact.after, `${at}: the page goes on`).toBeDefined();
+        expect(compact.after! - compact.bottom, `${at}: clear of the band`).toBeGreaterThanOrEqual(
+          23.5,
+        );
+        continue;
+      }
       const { band, mark, rings, pixels, ...measured } = await measure(page);
       const [inner, middle, outer] = rings;
       const centre = { x: (outer.left + outer.right) / 2, y: (outer.top + outer.bottom) / 2 };

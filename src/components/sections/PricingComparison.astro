@@ -112,4 +112,23 @@ const tint = (index: number) => (pricingPackages[index].featured ? 'bg-primary/1
       ))}
     </tbody>
   </table>
+  {/* What the SEO level row means, with the two ongoing services (S1-2 §4, 2026-12-05). */}
+  <p
+    data-comparison-note
+    class="mt-6 max-w-3xl text-base leading-relaxed text-pretty text-base-content/80"
+  >
+    {comparisonSection.note.text}{' '}
+    {comparisonSection.note.links.map((link, index) => (
+      <>
+        {index > 0 && ' or '}
+        <a
+          href={link.href}
+          class="rounded-sm font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral"
+        >
+          {link.label}
+        </a>
+      </>
+    ))}
+    .
+  </p>
 </DetailSection>

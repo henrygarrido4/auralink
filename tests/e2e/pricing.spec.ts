@@ -15,7 +15,7 @@ import {
   pricingProcess,
   websiteCare,
 } from '../../src/data/pricing';
-import { contactRoutes, primaryNav, site } from '../../src/data/site';
+import { bookingTrustLine, contactRoutes, primaryNav, site } from '../../src/data/site';
 
 /**
  * The pricing page (src/pages/pricing/index.astro, the owner's briefs of 2026-11-20 and
@@ -122,6 +122,59 @@ test('the page opens with the shared hero, runs its sections in order, and close
   await expect(links).toHaveCount(2);
   for (const link of await links.all()) {
     await expect(link).toHaveAttribute('aria-current', 'page');
+  }
+});
+
+/**
+ * The hero's price strip and call to action (audit items C-09 and CR-01, S1-3 §4, 2026-12-05):
+ * the three prices from the data, Website Care's monthly price under them, "Book a free call" to
+ * the booking tab, and the trust line. CR-01: on a 390x844 phone and a 1440x900 laptop the prices
+ * and the button are wholly on the first screen.
+ */
+test.describe('hero prices and call to action', () => {
+  test('the three prices and the Website Care price come from the data', async ({ page }) => {
+    await page.goto(ROUTE);
+    const band = page.locator('[aria-labelledby="page-title"]');
+    const strip = band.getByRole('list', { name: 'Website package prices' });
+    const items = strip.getByRole('listitem');
+    await expect(items).toHaveCount(pricingPackages.length);
+    for (const [index, pkg] of pricingPackages.entries()) {
+      await expect(items.nth(index).locator('span')).toHaveText([pkg.name, formatPrice(pkg.price)]);
+    }
+    await expect(band).toContainText(
+      `One-time prices. Website Care is optional at ${formatPrice(websiteCare.plan.price)}/mo.`,
+    );
+    const call = band.getByRole('link', { name: 'Book a free call', exact: true });
+    await expect(call).toHaveAttribute('href', contactRoutes.bookCall);
+    await expect(band.getByRole('link', { name: 'Compare the packages' })).toHaveAttribute(
+      'href',
+      '#packages',
+    );
+    await expect(band.getByText(bookingTrustLine.site, { exact: true })).toBeVisible();
+    // The note follows the call to action, as before the last thing in the copy.
+    const note = await box(band.locator('[data-page-hero-note]'));
+    expect(note.top).toBeGreaterThan((await box(call)).bottom);
+  });
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    test(`at ${viewport.width}x${viewport.height} the prices and the button are on the first screen`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(ROUTE);
+      await page.evaluate(() => document.fonts.ready);
+      const band = page.locator('[aria-labelledby="page-title"]');
+      for (const target of [
+        band.getByRole('list', { name: 'Website package prices' }),
+        band.getByRole('link', { name: 'Book a free call', exact: true }),
+      ]) {
+        const rect = (await target.boundingBox())!;
+        expect(rect.y + rect.height, 'wholly above the fold').toBeLessThan(viewport.height);
+      }
+    });
   }
 });
 
@@ -242,6 +295,29 @@ test.describe('packages', () => {
       expect(box.label.left, 'the label placed alike').toBe(boxes[0].label.left);
     }
   });
+});
+
+test('the packages name the city and link to the concepts; the table says what its SEO row covers', async ({
+  page,
+}) => {
+  await page.goto(ROUTE);
+  const packages = page.locator('#packages');
+  await expect(packages).toContainText(packagesSection.intro);
+  expect(packagesSection.intro).toContain('Auralink Studio in Houston, Texas');
+  await expect(
+    packages.getByRole('link', { name: packagesSection.workLink.label }),
+  ).toHaveAttribute('href', '/work/');
+  expect(packagesSection.workLink.label, 'the concepts are called concepts').toMatch(/concept/i);
+
+  const note = page.locator('#compare [data-comparison-note]');
+  await expect(note).toHaveText(
+    `${comparisonSection.note.text} SEO or Local SEO + Google Business Profile.`,
+  );
+  const links = note.getByRole('link');
+  await expect(links).toHaveText(comparisonSection.note.links.map((link) => link.label));
+  for (const [index, link] of comparisonSection.note.links.entries()) {
+    await expect(links.nth(index)).toHaveAttribute('href', link.href);
+  }
 });
 
 test.describe('comparison table', () => {
@@ -399,7 +475,7 @@ test.describe('Website Care', () => {
 });
 
 test.describe('services beyond the packages', () => {
-  test('a compact card under the table: the heading, the sentence, and two actions, with no price or fine print', async ({
+  test('a compact card under the table: the heading, the sentence, the services it names, and two actions, with no price or fine print', async ({
     page,
   }) => {
     await page.goto(ROUTE);
@@ -407,9 +483,29 @@ test.describe('services beyond the packages', () => {
     await expect(section.getByRole('heading')).toHaveCount(1);
     await expect(section.getByRole('heading', { level: 2 })).toHaveText(moreServices.heading);
     await expect(section.getByRole('paragraph')).toHaveText(moreServices.text);
+    // The services the sentence names, in its order, as links to their pages (S1-2 §4, M5).
+    const named = section.getByRole('list').getByRole('link');
+    await expect(named).toHaveText([
+      'Shopify Stores',
+      'Local SEO + Google Business Profile',
+      'Meta + Google Ads',
+      'Email & Automation',
+    ]);
+    for (const [index, href] of [
+      '/services/shopify-development/',
+      '/services/local-seo/',
+      '/services/meta-google-ads/',
+      '/services/email-marketing/',
+    ].entries()) {
+      await expect(named.nth(index)).toHaveAttribute('href', href);
+    }
+    expect(moreServices.services.map((service) => service.label)).toEqual(
+      await named.allTextContents().then((texts) => texts.map((text) => text.trim())),
+    );
     // The outline button to the message tab, and the text link to the services hub.
-    const links = section.getByRole('link');
+    const links = section.locator('[data-more-services-actions]').getByRole('link');
     await expect(links).toHaveCount(2);
+    await expect(section.getByRole('link')).toHaveCount(6);
     const button = links.nth(0);
     const link = links.nth(1);
     await expect(button).toHaveText(moreServices.cta.label);
@@ -418,9 +514,10 @@ test.describe('services beyond the packages', () => {
     await expect(link).toHaveText(moreServices.link.label);
     await expect(link).toHaveAttribute('href', '/services/');
     await expect(link).not.toHaveClass(/\bbtn\b/);
-    // No envelope, no email fine print, no price label: the one icon is the link's arrow.
-    await expect(section.locator('svg')).toHaveCount(1);
+    // No envelope, no email fine print, no price label: the only icons are the links' arrows.
+    await expect(section.locator('svg')).toHaveCount(5);
     await expect(link.locator('svg')).toHaveCount(1);
+    await expect(named.locator('svg')).toHaveCount(4);
     await expect(section).not.toContainText(/\$|quoted separately|opted in|welcome/i);
   });
 
@@ -434,8 +531,8 @@ test.describe('services beyond the packages', () => {
     const heading = await box(section.getByRole('heading', { level: 2 }));
     const text = await box(section.getByRole('paragraph'));
     const actions = await box(section.locator('[data-more-services-actions]'));
-    const button = await box(section.getByRole('link').nth(0));
-    const link = await box(section.getByRole('link').nth(1));
+    const button = await box(section.locator('[data-more-services-actions] a').nth(0));
+    const link = await box(section.locator('[data-more-services-actions] a').nth(1));
     for (const element of [
       section.getByRole('heading', { level: 2 }),
       section.getByRole('paragraph'),
@@ -533,7 +630,17 @@ test.describe('questions', () => {
   }) => {
     await page.goto(ROUTE);
     const linked = pricingFaqs.items.filter((item) => item.link);
-    expect(linked.map((item) => item.question)).toEqual(['Can I request a service separately?']);
+    // Since S1-4 the rankings question links to the SEO service too.
+    expect(linked.map((item) => item.question)).toEqual([
+      'Can I request a service separately?',
+      'Can you guarantee Google rankings?',
+    ]);
+    const rankings = faqs(page).filter({ hasText: linked[1].question });
+    await rankings.locator('summary').click();
+    await expect(rankings.getByRole('link', { name: 'How our SEO service works' })).toHaveAttribute(
+      'href',
+      '/services/seo/',
+    );
     expect(pricingFaqs.items.some((item) => /welcome/i.test(item.question))).toBe(false);
     const item = faqs(page).filter({ hasText: linked[0].question });
     await expect(item).toHaveCount(1);

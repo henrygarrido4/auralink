@@ -58,17 +58,22 @@ export const constructionHomeServices: IndustryPage = {
   },
   services: {
     heading: 'The services that fit a home service business',
-    intro: 'The website and search visibility first, then follow-up email.',
+    intro: 'The website and local search first; ads and follow-up email build on them.',
     items: [
       {
         card: 'custom-websites',
         relevance: 'A fast, focused site for stable services, light enough for any phone.',
       },
       {
-        card: 'wordpress-websites',
-        relevance: 'For companies adding services, locations, or crew pages over time.',
+        card: 'local-seo',
+        relevance:
+          'A complete Google Business Profile and pages for each service and area, so nearby homeowners can see you do the job.',
       },
-      { card: 'seo', relevance: 'Service and area pages planned around how homeowners search.' },
+      {
+        card: 'meta-google-ads',
+        relevance:
+          'Google Search ads for urgent jobs, landing on a page that makes calling you easy.',
+      },
       {
         card: 'email-automation',
         relevance: 'Estimate follow-up, seasonal reminders, and review requests, sent on time.',

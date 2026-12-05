@@ -14,7 +14,7 @@ export const seo: ServicePage = {
   introduction: {
     eyebrow: 'Who it helps',
     heading: 'For businesses whose customers search before they call.',
-    lead: 'Search engine optimization (SEO) makes your website easy for search engines to understand and worth showing for the searches your customers make: each important page matched to a real intent, technical issues fixed, and content improved.',
+    lead: 'Search engine optimization (SEO) makes your website easy for search engines to understand and worth showing for the searches your customers make: each important page matched to a real intent, technical issues fixed, and content improved. Auralink Studio is based in Houston, Texas. We also build websites, so where the scope allows, we make the fixes rather than only listing them.',
     paragraphs: [
       'No one can guarantee a ranking, and we do not. We remove what stops good pages from being found and measure what changes. Local search, such as your Google Business Profile and location pages, is included where the scope calls for it.',
     ],
@@ -149,11 +149,13 @@ export const seo: ServicePage = {
         question: 'We are rebuilding our website. When should SEO happen?',
         answer:
           'Before and during the rebuild, not after. Planning the structure, URLs, redirects, and page intents as part of the rebuild protects what the old site had.',
+        link: { label: 'See what SEO each website package includes', href: '/pricing/#compare' },
       },
       {
         question: 'Do we need local SEO or broader SEO?',
         answer:
           'If customers choose you by area, local search matters most: your Google Business Profile, location pages, and consistent details. Otherwise topic and service pages matter more.',
+        link: { label: 'Local SEO and Google Business Profile', href: '/services/local-seo/' },
       },
       {
         question: 'What exactly do we get, and how do we know it worked?',
@@ -169,6 +171,13 @@ export const seo: ServicePage = {
       'Your website address',
       'The services, products, or areas you most want to be found for',
       'Access to Search Console or analytics, if you have them',
+    ],
+    links: [
+      { label: 'Answers for AI search: AEO & GEO', href: '/services/aeo-geo/' },
+      {
+        label: 'Search for construction and home services',
+        href: '/industries/construction-home-services/',
+      },
     ],
   },
 };

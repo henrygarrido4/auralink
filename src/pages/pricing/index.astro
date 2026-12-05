@@ -8,6 +8,9 @@ import PricingComparison from '@/components/sections/PricingComparison.astro';
 import PricingCta from '@/components/sections/PricingCta.astro';
 import PricingMoreServices from '@/components/sections/PricingMoreServices.astro';
 import PricingPackages from '@/components/sections/PricingPackages.astro';
+import HeroActions from '@/components/ui/HeroActions.astro';
+import HeroPrices from '@/components/ui/HeroPrices.astro';
+import { bookingTrustLine, heroBooking, heroSecondary } from '@/data/site';
 import PricingPageSchema from '@/components/seo/PricingPageSchema.astro';
 import { paymentNote, pricingFaqs, pricingHead, pricingHero, pricingProcess } from '@/data/pricing';
 
@@ -15,7 +18,8 @@ import { paymentNote, pricingFaqs, pricingHead, pricingHero, pricingProcess } fr
  * The pricing page (the owner's brief of 2026-11-20, with https://uprig.net/pricing as the
  * reference for a clear layout, in this site's own words and colours, revised by the owner's brief
  * of 2026-11-23 so a business owner sees which package fits, what aftercare costs, and how to
- * start): the shared dark hero with the two-week preview note; the three packages; Website Care,
+ * start): the shared dark hero with, since audit item S1-3 (2026-12-05), the three prices, a call
+ * to book with its trust line, and then the two-week preview note; the three packages; Website Care,
  * directly under them; the comparison table; a compact card under it for services beyond the
  * packages, which replaced the email welcome series the same day; the four steps with the payment
  * terms, on the detail pages' dark process band; the questions; and the page's own closing call to
@@ -39,7 +43,16 @@ import { paymentNote, pricingFaqs, pricingHead, pricingHero, pricingProcess } fr
     highlight={pricingHead.highlight}
     description={pricingHead.description}
     note={pricingHero.note}
-  />
+  >
+    <Fragment slot="actions">
+      <HeroPrices />
+      <HeroActions
+        primary={heroBooking}
+        secondary={heroSecondary.packages}
+        trust={bookingTrustLine.site}
+      />
+    </Fragment>
+  </PageIntro>
   <PricingPackages id="packages" />
   <PricingCare id="website-care" />
   <PricingComparison id="compare" />

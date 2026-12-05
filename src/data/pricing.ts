@@ -1,5 +1,11 @@
 import type { IconName } from '../lib/icons';
-import { checkPageHead, type Engagement, type FaqList, type PageHead } from './detail-pages';
+import {
+  checkPageHead,
+  serviceCardById,
+  type Engagement,
+  type FaqList,
+  type PageHead,
+} from './detail-pages';
 import { contactRoutes, primaryCta, type NavItem } from './site';
 
 /**
@@ -174,7 +180,8 @@ export const pricingPackages: readonly [PricingPackage, PricingPackage, PricingP
 export const packagesSection = {
   eyebrow: 'Three website packages',
   heading: 'Three packages. One clear price each.',
-  intro: 'Each price is a one-time fee for the design and build of your website.',
+  intro:
+    'Each price is a one-time fee for the design and build of your website by Auralink Studio in Houston, Texas.',
   /** Beside each price. */
   priceNote: 'One-time website build',
   /** On the featured card's top edge. */
@@ -184,6 +191,8 @@ export const packagesSection = {
     text: 'After launch, choose Auralink Website Care or host your finished website with a compatible provider.',
   },
   note: 'Delivery timelines are estimates and depend on timely content, feedback, and approvals. The two-week preview is a design milestone, not a promise of a completed website. Complex requirements are quoted separately.',
+  /** Under the hosting line: the concepts, labelled as concepts (S1-2 §4, M6, 2026-12-05). */
+  workLink: { label: "See the concept websites we've built", href: '/work/' },
 } as const;
 
 /** A cell of the comparison table: included, not included, or a short value. */
@@ -204,6 +213,17 @@ export const comparisonSection = {
   caption: 'Starter, Business, and Growth compared feature by feature',
   /** The first column's heading. */
   featureHeading: "What's included",
+  /**
+   * Under the table (S1-2 §4, M4, 2026-12-05): the SEO level row is the build's setup, and
+   * ongoing work is a service of its own, as the rankings question says. Proposed copy.
+   */
+  note: {
+    text: 'The SEO level row covers what we set up during the build. Ongoing work is a separate service:',
+    links: [
+      { label: 'SEO', href: '/services/seo/' },
+      { label: 'Local SEO + Google Business Profile', href: '/services/local-seo/' },
+    ],
+  },
 } as const;
 
 /** The rows the brief asks for, with the figures taken from the packages above. */
@@ -312,6 +332,17 @@ export const moreServices = {
   text: "We can help you sell online with Shopify, reach local customers through search and ads, or follow up with leads by email. Tell us what you have in mind and we'll put together a separate quote.",
   cta: { label: 'Ask about a service', href: contactRoutes.sendMessage },
   link: { label: 'Explore all services', href: '/services/' },
+  /**
+   * The services the sentence names, in its order (S1-2 §4, M5, 2026-12-05), as text links under
+   * it. Built from the cards, so the titles and addresses follow them.
+   */
+  services: (['shopify-stores', 'local-seo', 'meta-google-ads', 'email-automation'] as const).map(
+    (id) => {
+      const card = serviceCardById(id);
+      if (!card.href) throw new Error(`The "${id}" card has no page to link to.`);
+      return { label: card.title, href: card.href };
+    },
+  ),
 } as const;
 
 /** The four steps (the brief's titles and sentences) with a proposed introduction. */
@@ -409,6 +440,7 @@ export const pricingFaqs: FaqList = {
       question: 'Can you guarantee Google rankings?',
       answer:
         'No, and no honest provider can: search engines decide rankings. What we do is build on solid foundations, with fast, mobile-friendly pages, a clear structure, and the on-page SEO your package includes, so your website has a fair chance to be found. Ongoing SEO is a separate service, and we never promise a position or a result.',
+      link: { label: 'How our SEO service works', href: '/services/seo/' },
     },
   ],
 };

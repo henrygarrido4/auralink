@@ -1,6 +1,6 @@
 ---
 import Icon from '@/components/ui/Icon.astro';
-import { contactDetails } from '@/data/site';
+import { basedIn, contactDetails } from '@/data/site';
 import type { IconName } from '@/lib/icons';
 
 /**
@@ -9,7 +9,10 @@ import type { IconName } from '@/lib/icons';
  * is chosen below. Both come from `contactDetails` in src/data/site.ts, approved by the owner
  * (2026-11-20). Each pill is a 44px target with a primary disc for its decorative icon, white text
  * on the dark band, and a primary ring on focus; hover changes at once, with no fade. The list
- * wraps on narrow screens, so the address never breaks.
+ * wraps on narrow screens, so the address never breaks. Since audit item S1-4 (2026-12-05, S1-2 §5,
+ * F04) a third pill states the city, `basedIn`, beside them, so the name, city, phone, and email
+ * sit together. It is not a link, so it has the pill's shape and a quieter hairline and text, with
+ * no hover and no focus stop.
  */
 const channels: readonly { icon: IconName; label: string; href: string }[] = [
   { icon: 'mail', label: contactDetails.email, href: contactDetails.emailHref },
@@ -35,4 +38,15 @@ const channels: readonly { icon: IconName; label: string; href: string }[] = [
       </a>
     </li>
   ))}
+  <li>
+    <span class="inline-flex min-h-11 max-w-full items-center gap-3 rounded-full border border-neutral-content/15 py-1 pr-5 pl-1.5 text-base text-neutral-content/80">
+      <span
+        class="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-content"
+        aria-hidden="true"
+      >
+        <Icon name="map-pin" class="size-4" />
+      </span>
+      <span class="min-w-0">Based in {basedIn}</span>
+    </span>
+  </li>
 </ul>

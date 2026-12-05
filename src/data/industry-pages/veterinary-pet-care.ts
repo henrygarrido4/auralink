@@ -78,14 +78,11 @@ export const veterinaryPetCare: IndustryPage = {
           'Species, services, providers, and locations as structured content the practice updates itself.',
       },
       {
-        card: 'custom-websites',
+        card: 'local-seo',
         relevance:
-          'For a single clinic or pet care business: a fast site with clear booking paths.',
+          'An accurate Google Business Profile, with hours and after-hours care if you offer it, for owners choosing a clinic nearby.',
       },
-      {
-        card: 'seo',
-        relevance: 'Service and species pages matched to how owners search, plus local visibility.',
-      },
+      { card: 'seo', relevance: 'Service and species pages matched to how owners search.' },
       {
         card: 'email-automation',
         relevance:
