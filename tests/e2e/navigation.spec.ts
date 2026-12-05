@@ -219,7 +219,10 @@ for (const [width, label] of [
 
     test('sits between the logo and the menu button, 44px tall, to the booking tab', async ({
       page,
+      browserName,
     }) => {
+      // WebKit mirrors Safari: plain Tab skips links; Option+Tab (Alt+Tab) reaches them.
+      const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
       await page.goto('/');
       const banner = page.getByRole('banner');
       const logo = banner.getByRole('link', { name: /Auralink Studio home/i });
@@ -245,10 +248,10 @@ for (const [width, label] of [
 
       // Tab order: logo, then the call to action, then the menu button, each with its ring.
       await logo.focus();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(tab);
       await expect(cta).toBeFocused();
       expect(await ringShown(cta), 'the call to action wears the ring').toBe(true);
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(tab);
       await expect(menuButton(page)).toBeFocused();
     });
   });
