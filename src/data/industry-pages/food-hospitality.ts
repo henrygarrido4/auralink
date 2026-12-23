@@ -79,9 +79,9 @@ export const foodHospitality: IndustryPage = {
         relevance: 'For a single restaurant or café with a stable menu: a fast, simple site.',
       },
       {
-        card: 'seo',
+        card: 'local-seo',
         relevance:
-          'Location and cuisine pages matched to how guests search, with consistent hours and address.',
+          'Keep the menu, hours, and photos on your Google Business Profile in sync with your website.',
       },
       {
         card: 'email-automation',

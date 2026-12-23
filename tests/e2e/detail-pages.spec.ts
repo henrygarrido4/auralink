@@ -480,7 +480,7 @@ test('the retail and Shopify pages say stores are quoted separately and open the
 
 /**
  * Since S1-4 the industry pages can recommend the services page's cards too (S1-2 §7): Local SEO
- * on the seven priority pages, and Meta + Google Ads on three of them.
+ * on the eight priority pages, and Meta + Google Ads on three of them.
  */
 test('the priority industry pages recommend Local SEO, and three of them Meta + Google Ads', async ({
   page,
@@ -492,6 +492,7 @@ test('the priority industry pages recommend Local SEO, and three of them Meta + 
     'healthcare-medical',
     'lawyers-law-firms',
     'veterinary-pet-care',
+    'food-hospitality',
   ];
   for (const slug of priority) {
     await test.step(slug, async () => {
