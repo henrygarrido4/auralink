@@ -530,6 +530,10 @@ test('the JSON-LD describes the page, the trail, and one item per project', asyn
     'BreadcrumbList',
     'ItemList',
   ]);
+  // The collection is named as the document is, so the two cannot drift apart again.
+  await expect(page).toHaveTitle(`${workPage.metaTitle} | ${site.name}`);
+  expect(graph[0].name).toBe(await page.title());
+  expect(graph[0].description).toBe(workPage.metaDescription);
   expect(graph[1].itemListElement.map((item: { name: string }) => item.name)).toEqual([
     'Home',
     'Work',

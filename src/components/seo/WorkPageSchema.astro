@@ -1,6 +1,6 @@
 ---
 import { organization, site, website } from '@/data/site';
-import { workProjects } from '@/data/work';
+import { workPage, workProjects } from '@/data/work';
 
 /**
  * JSON-LD for the work page, describing only what the page shows: the page as a `CollectionPage`
@@ -20,7 +20,7 @@ const url = new URL(Astro.url.pathname, site.url).href;
 
 const page = {
   '@type': 'CollectionPage',
-  name: `Our Work | ${site.name}`,
+  name: `${workPage.metaTitle} | ${site.name}`,
   description,
   url,
   isPartOf: website,

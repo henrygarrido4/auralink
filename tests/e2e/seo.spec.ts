@@ -12,6 +12,7 @@ test('every built page has valid SEO basics', async ({ page }) => {
   expect(routes.length, 'the build produced at least one page').toBeGreaterThan(0);
   // One visit per page, so the time grows with the site: 2 seconds per page.
   test.setTimeout(routes.length * 2_000);
+  const titles: string[] = [];
 
   for (const route of routes) {
     await test.step(route, async () => {
@@ -21,6 +22,11 @@ test('every built page has valid SEO basics', async ({ page }) => {
       const title = await page.title();
       expect(title.length, `${route} title length`).toBeGreaterThanOrEqual(10);
       expect(title.length, `${route} title length`).toBeLessThanOrEqual(70);
+      titles.push(title);
+      await expect(page.locator('meta[property="og:title"]'), `${route} og:title`).toHaveAttribute(
+        'content',
+        title,
+      );
 
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description, `${route} has a meta description`).toBeTruthy();
@@ -45,6 +51,30 @@ test('every built page has valid SEO basics', async ({ page }) => {
       }
     });
   }
+  const repeated = titles.filter((title, index) => titles.indexOf(title) !== index);
+  expect(repeated, 'titles used on more than one page').toEqual([]);
+});
+
+/**
+ * The hub and studio pages say in a search result what they hold, not only their name in the
+ * navigation ("Services", "Our Work"), which stays the page's own label (Sprint 2, 2026-12-23).
+ */
+test('the services, industries, work, and about pages have titles a searcher can choose by', async ({
+  page,
+}) => {
+  for (const [route, title] of [
+    ['/services/', 'Website and Digital Marketing Services'],
+    ['/industries/', 'Industries We Build Websites For'],
+    ['/work/', 'Website Concepts and Our Own Site'],
+    ['/about/', 'Meet Henry Garrido, Founder and Developer'],
+  ]) {
+    await page.goto(route);
+    await expect(page, route).toHaveTitle(`${title} | Auralink Studio`);
+  }
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'Meet Henry Garrido, the Houston developer behind Auralink Studio. Learn how he works with you to plan, design, and build your website.',
+  );
 });
 
 /**

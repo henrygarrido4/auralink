@@ -268,7 +268,7 @@ export const ownSiteCta = {
 
 /** The work page's own copy: the hero, the overview, and the closing invitation. */
 export const workPage = {
-  metaTitle: 'Our Work',
+  metaTitle: 'Website Concepts and Our Own Site',
   metaDescription:
     "Concept websites for an apartment community, a barbershop, and a trucking company, plus Auralink Studio's own site, each with its challenge and solution.",
   title: 'Real businesses. Concept websites built to be chosen.',
