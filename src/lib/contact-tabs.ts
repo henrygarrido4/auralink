@@ -20,11 +20,12 @@
  * the first tab when the fragment names none; after that such a fragment ("Back to top", "Skip to
  * main content") keeps the tab on show. The entry's `history.state` notes that tab, so Back,
  * Forward, and a reload return to it. A fragment's name is its part before any `&` or `?`, since
- * Facebook adds its click id after the fragment (`#book-call&fbclid=…`); the component's inline script mends such a link, and Instagram's
- * percent-encoded one, before this module runs (the owner's decision, 2026-11-24), and reads the
- * name the same way, so `hashchange` and `popstate` agree with it. A `contact-tabs:change` event
- * bubbles from the container each time a tab is chosen, with the tab's id in `detail`, which is
- * how the scheduler knows its panel is on show (src/lib/booking-embed.ts).
+ * Facebook adds its click id after the fragment (`#book-call&fbclid=…`); the component's inline
+ * script mends such a link, and Instagram's percent-encoded one, before this module runs (the
+ * owner's decision, 2026-11-24), and reads the name the same way, so `hashchange` and `popstate`
+ * agree with it. A `contact-tabs:change` event bubbles from the container each time a tab is
+ * chosen, with the tab's id in `detail`, which is how the scheduler knows its panel is on show
+ * (src/lib/booking-embed.ts).
  *
  * A link on this page that leads to this page (the header's and the menu's "Book a free call", the
  * footer's `/contact/`, the confirmation's button) is followed in place (S2-1): with a query in the
