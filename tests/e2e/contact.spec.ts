@@ -555,7 +555,7 @@ async function arriveAndType(page: Page) {
   await page.evaluate(() => Object.assign(window, { __sameDocument: true }));
 }
 
-/** The document, the draft, the package, the query, and the attribution fields are all still here. */
+/** The document, draft, package, query, and attribution fields are all still here. */
 async function expectDraftKept(page: Page) {
   expect(
     await page.evaluate(() => '__sameDocument' in window),
@@ -622,8 +622,8 @@ for (const viewport of [
       await expect(page).toHaveURL(/#top$/);
       await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
       await expect(message(page)).toBeVisible();
-      // The browser's own smooth scroll. WebKit on a busy machine drops it inside the navbar's 100px
-      // collapse range, on any code, so the top is reached to within that range.
+      // The browser's own smooth scroll. WebKit on a busy machine drops it inside the navbar's
+      // 100px collapse range, on any code, so the top is reached to within that range.
       await expect
         .poll(() => page.evaluate(() => window.scrollY), 'back at the top')
         .toBeLessThan(100);
@@ -683,15 +683,112 @@ for (const viewport of [
       await page.goForward();
       await shows('top', bookTab, bookPanel);
     });
+
+    // Chromium dropped focus to the top of the page here (Sprint 2, T6). Its first Back moves focus
+    // to the tab by itself, so the loss showed only once the visitor had come back to the panel.
+    test('Back and Forward move focus from the panel they hide to the tab they choose', async ({
+      page,
+      browserName,
+    }) => {
+      const expectFocusOn = async (tab: typeof bookTab, ring = true) => {
+        await expect(tab(page)).toHaveAttribute('aria-selected', 'true');
+        await expect(tab(page)).toBeFocused();
+        if (ring) {
+          await expect(tab(page), 'the ring shows').toHaveCSS('outline-style', 'solid');
+        }
+        await expect(tab(page)).toBeInViewport({ ratio: 1 });
+        await expect
+          .poll(
+            () =>
+              tab(page).evaluate(
+                (el) =>
+                  el.getBoundingClientRect().top -
+                  document.querySelector('header')!.getBoundingClientRect().bottom,
+              ),
+            'clear of the navbar',
+          )
+          .toBeGreaterThanOrEqual(0);
+        await expectDraftKept(page);
+      };
+      await arriveAndType(page);
+      await cta(page).focus();
+      await page.keyboard.press('Enter');
+      await expect(bookTab(page)).toBeFocused();
+      // From the panel itself, then from Calendly's frame inside it. Its keys are not this
+      // document's, so an engine may leave the ring out after the second; WebKit does.
+      for (const stops of [1, 2]) {
+        await page.goBack();
+        await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+        await page.goForward();
+        await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+        await bookTab(page).focus();
+        for (let i = 0; i < stops; i++) await page.keyboard.press(tabKey(browserName));
+        expect(
+          await page.evaluate(() => !!document.activeElement?.closest('#book-call-panel')),
+          'the keyboard is in the booking panel',
+        ).toBe(true);
+        await page.goBack();
+        await expectFocusOn(messageTab, stops === 1 || browserName === 'chromium');
+        await page.goForward();
+        await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+      }
+      // The other way: from the message to the booking tab.
+      await page.goBack();
+      await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+      await message(page).focus();
+      await page.goForward();
+      await expectFocusOn(bookTab);
+    });
   });
 }
+
+/**
+ * The script's own part in that, without the browser's: a real Back also lets the engine move focus
+ * to the fragment's target, which WebKit does wherever focus was. So the entry is changed in place
+ * and the event sent by hand.
+ */
+test('a tab chosen by the history leaves focus alone when it is outside the hidden panel', async ({
+  page,
+}) => {
+  await page.goto(contactRoutes.bookCall);
+  await expect(page.locator('[data-contact-tabs]')).toHaveAttribute('data-contact-tabs', 'ready');
+  const follow = (fragment: string) =>
+    page.evaluate(async (hash) => {
+      history.replaceState(null, '', hash);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      // Past the next frame, in which the script looks at focus again.
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    }, fragment);
+
+  // On the way along the tabs with an arrow key, before choosing one.
+  await bookTab(page).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(messageTab(page)).toBeFocused();
+  await follow('#send-message');
+  await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+  await expect(messageTab(page)).toBeFocused();
+  await follow('#book-call');
+  await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+  await expect(messageTab(page), 'not pulled to the chosen tab').toBeFocused();
+
+  // Elsewhere on the page, and in the panel that stays on show.
+  const top = footerLink(page, 'Back to top');
+  await top.focus();
+  await follow('#send-message');
+  await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+  await expect(top).toBeFocused();
+  await message(page).focus();
+  await follow('#send-message');
+  await expect(message(page)).toBeFocused();
+});
 
 test('every link on the page to the contact page is followed in place, wherever it is', async ({
   page,
 }) => {
   await arriveAndType(page);
   const links = page.locator('a[href^="/contact/"]');
-  // The header's, the menu's, the confirmation's (hidden until a message is sent), the footer's two.
+  // The header's, the menu's, the confirmation's (hidden until a message is sent), and the
+  // footer's two.
   const hrefs = await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')));
   expect(hrefs.filter((href) => href === contactRoutes.bookCall)).toHaveLength(3);
   expect(hrefs.filter((href) => href === contactRoutes.page)).toHaveLength(2);

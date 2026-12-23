@@ -19,13 +19,14 @@
  * writes its fragment with `pushState`, so Back and Forward move between tabs. The page opens on
  * the first tab when the fragment names none; after that such a fragment ("Back to top", "Skip to
  * main content") keeps the tab on show. The entry's `history.state` notes that tab, so Back,
- * Forward, and a reload return to it. A fragment's name is its part before any `&` or `?`, since
- * Facebook adds its click id after the fragment (`#book-call&fbclid=…`); the component's inline
- * script mends such a link, and Instagram's percent-encoded one, before this module runs (the
- * owner's decision, 2026-11-24), and reads the name the same way, so `hashchange` and `popstate`
- * agree with it. A `contact-tabs:change` event bubbles from the container each time a tab is
- * chosen, with the tab's id in `detail`, which is how the scheduler knows its panel is on show
- * (src/lib/booking-embed.ts).
+ * Forward, and a reload return to it. If Back or Forward hides the panel that holds focus, focus
+ * moves to the tab they choose; anywhere else it is left alone. A fragment's name is its part
+ * before any `&` or `?`, since Facebook adds its click id after the fragment
+ * (`#book-call&fbclid=…`); the component's inline script mends such a link, and Instagram's
+ * percent-encoded one, before this module runs (the owner's decision, 2026-11-24), and reads the
+ * name the same way, so `hashchange` and `popstate` agree with it. A `contact-tabs:change` event
+ * bubbles from the container each time a tab is chosen, with the tab's id in `detail`, which is how
+ * the scheduler knows its panel is on show (src/lib/booking-embed.ts).
  *
  * A link on this page that leads to this page (the header's and the menu's "Book a free call", the
  * footer's `/contact/`, the confirmation's button) is followed in place (S2-1): with a query in the
@@ -178,7 +179,25 @@ function enhance(root: HTMLElement): void {
   // A fragment the browser moves to, and Back or Forward, end here, often as both events.
   const follow = () => {
     const id = named(location.hash) ?? noted();
-    if (id) select(id);
+    if (id) {
+      const tab = tabs[ids.indexOf(id)]!;
+      // Hiding the panel that holds focus would drop it to the page's start, so the chosen tab
+      // takes it first. Focus anywhere else stays where it is.
+      const held = panels.some(
+        (panel) => panel.dataset.contactPanel !== id && panel.contains(document.activeElement),
+      );
+      if (held) tab.focus({ preventScroll: true });
+      select(id);
+      // Once the browser has done its own part: Chromium follows the entry's fragment after
+      // `popstate`, which clears focus when it names nothing focusable (`#top`), and WebKit focuses
+      // the tab by itself, then may drop the smooth scroll that should bring it into view.
+      requestAnimationFrame(() => {
+        if (held && document.activeElement === document.body) tab.focus({ preventScroll: true });
+        if (document.activeElement === tab) {
+          tab.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        }
+      });
+    }
     note();
   };
   window.addEventListener('hashchange', follow);
