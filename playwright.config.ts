@@ -15,7 +15,11 @@ import { defineConfig, devices } from '@playwright/test';
  * PLAYWRIGHT_SKIP_BUILD=1 so the web server only serves dist/.
  * Docs: https://playwright.dev/docs/test-configuration
  */
-const PORT = 4322;
+/**
+ * PLAYWRIGHT_PORT moves the preview server off 4322. Locally a server already on the port is
+ * reused, whatever site it serves, so set it when another project holds 4322.
+ */
+const PORT = Number(process.env.PLAYWRIGHT_PORT || 4322);
 const baseURL = `http://localhost:${PORT}`;
 const skipBuild = !!process.env.PLAYWRIGHT_SKIP_BUILD;
 /**

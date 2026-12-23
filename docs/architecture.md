@@ -132,11 +132,11 @@ AGENTS.md, CLAUDE.md  shared and Claude-specific instructions
 
 ## Ports
 
-| Port | Used by                                                  | Notes                                                                                |
-| ---- | -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| 4321 | `astro dev`                                              | Developer server; never tested against (its dev toolbar injects extra `h1` elements) |
-| 4322 | Playwright web server (`astro preview --ignore-lock`)    | Started and stopped by Playwright                                                    |
-| 4323 | `scripts/perf-audit.mjs` (`astro preview --ignore-lock`) | Refuses to run if the port is busy                                                   |
+| Port | Used by                                                  | Notes                                                                                                                              |
+| ---- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 4321 | `astro dev`                                              | Developer server; never tested against (its dev toolbar injects extra `h1` elements)                                               |
+| 4322 | Playwright web server (`astro preview --ignore-lock`)    | Started and stopped by Playwright; `PLAYWRIGHT_PORT=<port>` moves it when another project holds 4322, whose server would be reused |
+| 4323 | `scripts/perf-audit.mjs` (`astro preview --ignore-lock`) | Refuses to run if the port is busy                                                                                                 |
 
 ## Inspira UI integration notes
 

@@ -32,7 +32,7 @@ When starting the dev server, use background mode:
 astro dev --background
 ```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`. The site runs at http://localhost:4321. Astro 7 also backgrounds `astro dev` and `astro preview` automatically when it detects an agent session; pass `--ignore-lock` when a one-off foreground server is required (the Playwright config and the Lighthouse script already do). Ports: 4321 dev server, 4322 Playwright preview, 4323 Lighthouse preview.
+Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`. The site runs at http://localhost:4321. Astro 7 also backgrounds `astro dev` and `astro preview` automatically when it detects an agent session; pass `--ignore-lock` when a one-off foreground server is required (the Playwright config and the Lighthouse script already do). Ports: 4321 dev server, 4322 Playwright preview (`PLAYWRIGHT_PORT=<port>` moves it), 4323 Lighthouse preview.
 
 ## Commands
 
