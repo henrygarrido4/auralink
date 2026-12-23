@@ -452,6 +452,11 @@ test("the studio's own website comes last, on the work page only, and says it is
       projectSection(page, project).getByText(ownSiteStatus, { exact: true }),
     ).toHaveCount(0);
   }
+  // It says what a buyer can check, not what the site achieves: no score, no reason visitors stay,
+  // no budget fit, and no lead or ad attribution (Sprint 2, 2026-12-23).
+  await expect(section).not.toContainText(
+    /\b100\b|speed test|don't leave|fits their budget|every lead|where leads come from|send buyers/i,
+  );
 });
 
 test('each project is a charcoal showcase panel with the screenshot beside the copy from lg, swapping sides, and between the headline and the lead below', async ({

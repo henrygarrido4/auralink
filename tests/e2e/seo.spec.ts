@@ -172,3 +172,42 @@ test('every page refers to the same studio and the same site, by the home page i
     '/work/': 5,
   });
 });
+
+/**
+ * Claims the site no longer makes, since nothing on record supports them (Sprint 2, 2026-12-23;
+ * docs/content-strategy.md): speed scores, why visitors stay, how fast buyers decide, and which ad
+ * or visit brought a lead. Read from each page's whole HTML, so the metadata, the structured data,
+ * the closed answers, and the alt text are covered with the visible copy.
+ */
+const RETIRED = [
+  '100/100',
+  "Google's speed test",
+  'Every lead counted',
+  'where leads come from',
+  'fits their budget',
+  'which visits turn into leads',
+  'send buyers our way',
+  'a dozen communities',
+  'find their path in a second',
+  'most of its business starts with a phone call',
+  'vet a carrier in minutes',
+  'so you know which ad brought it',
+  'which inquiries became customers',
+  'tracking that ties spend to inquiries',
+  'Follow up every inquiry',
+  'the first call decides the job',
+  'decides in a minute',
+  'we review which pages bring inquiries',
+  'render well everywhere',
+  'looks right in every inbox',
+  'never hunts for the button',
+];
+
+test('no page repeats a claim the studio cannot show', async ({ request }) => {
+  const plain = (text: string) => text.replace(/&#39;|&#x27;|’/g, "'").replace(/\s+/g, ' ');
+  for (const route of builtRoutes()) {
+    const html = plain(await (await request.get(route)).text());
+    const found = RETIRED.filter((claim) => html.includes(claim));
+    expect(found, `${route}: retired claims`).toEqual([]);
+  }
+});

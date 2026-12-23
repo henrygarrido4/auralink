@@ -14,10 +14,10 @@ export const constructionHomeServices: IndustryPage = {
   moduleFirst: true,
   introduction: {
     eyebrow: 'Who this is for',
-    heading: 'Built for the trades, where the first call decides the job.',
-    lead: 'A homeowner with a problem decides in a minute whether to call you. The site has to show you do the work, cover their area, and how to reach you.',
+    heading: 'Answer what homeowners ask before they call.',
+    lead: 'Before asking for an estimate, a homeowner needs to know whether you handle the job, cover their area, and take requests by phone or online.',
     paragraphs: [
-      'It also serves a burst pipe, a kitchen remodel, and a fortnightly lawn cut without mixing them up.',
+      'Someone with a burst pipe may need a phone number right away. Someone planning a kitchen remodel may want to see past work first.',
     ],
     aside: {
       heading: 'Who this page is for',
@@ -174,7 +174,7 @@ export const constructionHomeServices: IndustryPage = {
       },
       {
         title: 'Launch and refine',
-        text: 'Live with call and form tracking; we review which pages bring inquiries.',
+        text: 'If tracking is part of your project, compare phone link clicks and form submissions with the jobs your team books.',
       },
     ],
   },

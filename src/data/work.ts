@@ -29,9 +29,10 @@ import {
  * The copy is written for a business owner, after the "results" page of Eyler Creative that the
  * owner gave as the reference (2026-11-21), in three parts per project: the challenge, the
  * solution, and the services. It states no client, result, ranking, or testimonial: the owner has
- * none to publish, and the page shows the work instead. The one measured figure is the studio's
- * own: its website's speed score, from Lighthouse on 2026-11-26 (docs/content-strategy.md). Every
- * feature named is one a visitor can see on the project's own site.
+ * none to publish, and the page shows the work instead. It gives no measured figure either: the
+ * studio's own entry quoted a speed score from a Lighthouse lab test of 2026-11-26 until Sprint 2
+ * (2026-12-23), when its choices were reworded to what a buyer can check today
+ * (docs/content-strategy.md). Every feature named is one a visitor can see on the project's own site.
  */
 
 /** Something a visitor can see on the project's site, as checked there. */
@@ -102,8 +103,9 @@ export interface WorkProject {
  *
  * Then the studio's own website, 04 on the work page only (the owner, 2026-11-26): the portfolio
  * entry written that day from this repository's facts and approved by the owner, set in the page's
- * three parts. Its lead and its five choices are that entry in the page's "we" rather than its
- * "I"; the challenge, the features, and the services are proposals.
+ * three parts. Its lead is that entry in the page's "we" rather than its "I"; the five choices keep
+ * the entry's subjects but not its outcomes (Sprint 2, 2026-12-23), and they, the challenge, the
+ * features, and the services are proposals.
  */
 export const workProjects: readonly WorkProject[] = [
   {
@@ -115,9 +117,9 @@ export const workProjects: readonly WorkProject[] = [
     description:
       'The Villas @ Foxbrick is a gated community of one- and two-bedroom homes in Humble, Texas. Our concept website is built for a renter comparing homes on a phone: floor plans with pricing, amenities, a gallery, the neighborhood, and a Schedule a Tour button in the header.',
     challenge:
-      "Renters compare a dozen communities in one evening, mostly on a phone. They want the price, the floor plan, what's nearby, and a way to see it in person, and they move on the moment any of that is hard to find. Current residents need something different: to pay rent or request maintenance without hunting for the portal.",
+      'A renter comparing apartments on a phone needs the rent, floor plan, nearby amenities, and a way to book a tour. Residents need quick access to rent payments and maintenance requests.',
     solution:
-      'A WordPress website a leasing office can keep current. The home page answers the first questions in order: bedrooms, square footage, starting rent, and a Now Leasing bar with the phone number. Each of the four floor plans has its own page, the amenities are shown as full-width photos, and a neighborhood map lists groceries, parks, and dining by distance. Schedule a Tour stays in the header, and Apply Online, Pay Rent, and Resident Center sit in the top bar, so prospects and residents each find their path in a second.',
+      'A WordPress website a leasing office can keep current. The home page answers the first questions in order: bedrooms, square footage, starting rent, and a Now Leasing bar with the phone number. Each of the four floor plans has its own page, the amenities are shown as full-width photos, and a neighborhood map lists groceries, parks, and dining by distance. Schedule a Tour stays in the header. The top bar has separate links for Apply Online, Pay Rent, and Resident Center.',
     services: ['wordpress-websites', 'seo'],
     features: [
       { icon: 'layout-grid', text: 'Four floor plans, each with its own page and pricing' },
@@ -163,9 +165,9 @@ export const workProjects: readonly WorkProject[] = [
     industry: 'Flatbed trucking and logistics',
     location: 'Houston, Texas',
     description:
-      'Freight Solutions LLC hauls flatbed, step-deck, heavy-haul, and oilfield loads, and most of its business starts with a phone call. Our concept website is built for the two people who arrive on it: a shipper deciding whether to request a quote, and a driver deciding whether to apply.',
+      'Freight Solutions LLC hauls flatbed, step-deck, heavy-haul, and oilfield loads. Our concept website is built for the two people who arrive on it: a shipper deciding whether to request a quote, and a driver deciding whether to apply.',
     challenge:
-      'Shippers vet a carrier in minutes. They want to see the equipment, the kinds of loads it handles, and a sign that the company is established before they pick up the phone. A carrier with the fleet and the experience needs a website that shows both clearly, works on a phone in a truck yard, and gives drivers a quick way to apply.',
+      'A shipper needs to check whether a carrier can handle a load. They want to see the equipment, the kinds of loads it handles, and a sign that the company is established before they pick up the phone. A carrier with the fleet and the experience needs a website that shows both clearly, works on a phone in a truck yard, and gives drivers a quick way to apply.',
     solution:
       "A bold, dark design in the company's red, built around the call. The phone number and email sit in the header of every page, and the home page says plainly that quotes come by phone. Eleven services, from flatbed and stretch trailers to heavy haul and rig-site deliveries, run as a numbered list so a shipper finds their load type at a glance. A Why Choose Us section and a note on GPS tracking answer the trust questions, a featured-projects gallery shows loads on the road, and an Online Driver Application link in the main navigation sends drivers straight to the company's application form.",
     services: ['custom-websites', 'seo'],
@@ -188,27 +190,27 @@ export const workProjects: readonly WorkProject[] = [
     description:
       "This isn't a client project. It's our own website, custom-built to turn visitors into booked calls.",
     challenge:
-      'Business owners judge a web studio by its own website before they ever get in touch. Ours had to load fast on a phone, answer the questions buyers ask, show what a website costs, make booking a call easy, and tell us which visits turn into leads.',
+      'Business owners judge a web studio by its own website before they ever get in touch. Ours had to load fast on a phone, answer the questions buyers ask, show what a website costs, make booking a call easy, and help us compare inquiries with the visits we can track.',
     solution: [
       {
-        title: 'Fast pages',
-        text: "the site scores 100/100 on Google's speed test, so visitors don't leave before they reach out.",
+        title: 'Speed checks',
+        text: 'we use Lighthouse to check how pages load in mobile and desktop lab tests.',
       },
       {
         title: 'Booking built in',
-        text: "visitors book a free call or send a message right on the site, so they act while they're interested.",
+        text: 'visitors can book a free 20-minute call or send a message from the contact page.',
       },
       {
         title: 'Prices up front',
-        text: 'every package shows its price, so the people who book already know it fits their budget.',
+        text: "visitors can compare the three website packages, see what each costs, and check what's included before booking.",
       },
       {
-        title: 'Every lead counted',
-        text: 'each booked call and message is tracked in Google Analytics and Meta, so ad money goes where leads come from.',
+        title: 'Inquiry tracking',
+        text: "we can distinguish messages from booked calls in the site's tracking data. Some inquiries have no recorded source.",
       },
       {
-        title: 'Built to be found',
-        text: `pages for ${servicePages.length} services and ${industryPages.length} industries answer real questions, so Google and AI tools like ChatGPT can send buyers our way.`,
+        title: 'Buyer questions',
+        text: `our ${servicePages.length} service pages and ${industryPages.length} industry pages each answer four common questions.`,
       },
     ],
     services: ['custom-websites', 'seo', 'aeo-geo'],

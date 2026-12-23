@@ -94,7 +94,7 @@ export const foodHospitality: IndustryPage = {
     eyebrow: 'Three actions',
     heading: 'Visit, order, or plan an event: each gets its own path',
     intro:
-      'Every page offers the actions you support, in the same order, so a guest never hunts for the button.',
+      'Each page puts the options you offer, such as reservations and online ordering, in the same order.',
     blocks: [
       {
         kind: 'paths',

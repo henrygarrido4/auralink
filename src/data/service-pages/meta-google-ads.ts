@@ -105,12 +105,12 @@ export const metaGoogleAds: ServicePage = {
           {
             label: 'Convert',
             title: 'Inquiry',
-            text: 'A call, form, message, or booking, recorded by approved tracking, so you know which ad brought it.',
+            text: 'With the tracking you approve, we can compare reported inquiries and bookings by campaign. Some sources stay unknown.',
           },
           {
             label: 'Respond',
             title: 'Follow-up',
-            text: 'Your team replies and notes the outcome, so the report can say which inquiries became customers.',
+            text: 'Your team records which inquiries led to sales. We can compare those notes with the campaign reports.',
           },
         ],
         note: 'Illustrative. Platforms, budget, pages, and follow-up are decided with you.',
@@ -186,7 +186,7 @@ export const metaGoogleAds: ServicePage = {
       {
         question: 'Who owns the accounts, and how do we know it worked?',
         answer:
-          "The ad accounts, tags, and data stay yours; we work through Google's manager-account link and Meta's partner access, which you can remove at any time. Success is judged against the plan's goal, through tracking that ties spend to inquiries.",
+          "The ad accounts, tags, and data stay yours; we work through Google's manager-account link and Meta's partner access, which you can remove at any time. We compare spend with the inquiries we can trace to each campaign and check those against your goal.",
       },
     ],
   },
@@ -200,7 +200,7 @@ export const metaGoogleAds: ServicePage = {
     ],
     links: [
       { label: 'Need a landing page? See website packages and prices', href: '/pricing/' },
-      { label: 'Follow up every inquiry: GoHighLevel setup', href: '/services/gohighlevel/' },
+      { label: 'Set up inquiry follow-up in GoHighLevel', href: '/services/gohighlevel/' },
       {
         label: 'Ads for med spas, salons, and wellness',
         href: '/industries/med-spas-salons-wellness/',
