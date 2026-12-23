@@ -584,6 +584,17 @@ test('the home introduction links to Local SEO, ads, and the prices; the hub nam
     await expect(homeLinks.nth(index)).toHaveAttribute('href', href);
   }
   await expect(home).not.toContainText(/\$\d/);
+  // "one-time" stays on one line; Chromium broke it after the hyphen at most widths.
+  const oneTime = homeLinks.last().getByText('one-time', { exact: true });
+  const viewport = page.viewportSize()!;
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await oneTime.evaluate((word) => word.getClientRects().length),
+      `"one-time" on one line at ${width}px`,
+    ).toBe(1);
+  }
+  await page.setViewportSize(viewport);
   // The last one lands on the table that shows the gallery and the service pages by package.
   await homeLinks.last().click();
   await expect(page).toHaveURL('/pricing/#compare');

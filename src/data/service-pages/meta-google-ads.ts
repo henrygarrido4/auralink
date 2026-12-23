@@ -22,7 +22,7 @@ export const metaGoogleAds: ServicePage = {
     heading: 'For businesses with an offer to promote and someone to answer.',
     lead: 'Paid advertising on Google, Facebook, and Instagram puts a specific offer in front of people likely to want it and sends them to a page built to turn interest into an inquiry. Auralink Studio, based in Houston, Texas, also builds websites, so the ads and the page they send people to are planned together.',
     paragraphs: [
-      "It works when the goal is specific and someone is ready to respond. We plan around one goal, pick the platform that fits how people find the offer, and make the page keep the ad's promise; we never promise leads or a return.",
+      "It suits a business with a specific goal and someone ready to respond. We plan around one goal, pick the platform that fits how people find the offer, and make the page keep the ad's promise; we never promise leads or a return.",
     ],
     aside: {
       heading: 'When it fits',
@@ -41,7 +41,7 @@ export const metaGoogleAds: ServicePage = {
         },
         {
           title: 'Someone to respond',
-          text: 'Inquiries get a prompt reply, so paid attention is not wasted.',
+          text: 'Someone on your team is ready to reply when an inquiry comes in.',
         },
       ],
     },
@@ -105,7 +105,7 @@ export const metaGoogleAds: ServicePage = {
           {
             label: 'Convert',
             title: 'Inquiry',
-            text: 'With the tracking you approve, we can compare reported inquiries and bookings by campaign. Some sources stay unknown.',
+            text: 'With the tracking you approve, we can compare reported inquiries and bookings by campaign. We may not know which campaign prompted every inquiry.',
           },
           {
             label: 'Respond',
@@ -130,10 +130,10 @@ export const metaGoogleAds: ServicePage = {
           },
           {
             title: 'Facebook and Instagram',
-            intro: 'Creates demand among people who fit.',
+            intro: "Shows your offer to people who weren't searching for it.",
             items: [
               'Reaches people chosen by location, interests, and behaviour',
-              'Image and video ads that earn attention',
+              'Image and video ads made for the feed',
               'The landing page carries the same picture and offer',
             ],
           },

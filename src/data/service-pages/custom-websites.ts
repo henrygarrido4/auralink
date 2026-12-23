@@ -31,7 +31,7 @@ export const customWebsites: ServicePage = {
         },
         {
           title: 'Performance matters',
-          text: 'The fastest, lightest site possible, with nothing to maintain but the pages.',
+          text: 'You want light pages that load quickly, especially on a phone.',
         },
         {
           title: 'A specific user journey',
@@ -107,7 +107,7 @@ export const customWebsites: ServicePage = {
         kind: 'note',
         heading: 'What "custom" means here',
         paragraphs: [
-          'The design and code are made for your business, not configured from a theme. Text and images can still be edited through an agreed arrangement, and the best custom sites are often the simplest: a few well-planned pages that load instantly and lead to one clear action.',
+          'The design and code are made for your business, not configured from a theme. Text and images can still be edited through an agreed arrangement, and the best custom sites are often the simplest: a few well-planned pages that load quickly and lead to one clear action.',
         ],
       },
     ],

@@ -388,7 +388,7 @@ export const pricingFaqs: FaqList = {
     {
       question: 'Is the website price a one-time payment?',
       answer:
-        'Yes. Each package is a one-time price for the design and build of your website: $1,095 for Starter, $1,895 for Business, and $2,895 for Growth. It is paid in two parts, a 50% deposit to reserve the project and the remaining 50% before launch or final handoff. Hosting and Website Care are separate and optional.',
+        "Yes. Each package is a one-time price for the design and build of your website: $1,095 for Starter, $1,895 for Business, and $2,895 for Growth. It is paid in two parts, a 50% deposit to reserve the project and the remaining 50% before launch or final handoff. Hosting is a separate cost: your site needs it once it's live, and you can use a compatible provider or our optional Website Care plan.",
     },
     {
       question: 'Is hosting included?',

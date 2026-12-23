@@ -32,7 +32,8 @@ import {
  * none to publish, and the page shows the work instead. It gives no measured figure either: the
  * studio's own entry quoted a speed score from a Lighthouse lab test of 2026-11-26 until Sprint 2
  * (2026-12-23), when its choices were reworded to what a buyer can check today
- * (docs/content-strategy.md). Every feature named is one a visitor can see on the project's own site.
+ * (docs/content-strategy.md). Every feature named is one a visitor can see on the project's own
+ * site.
  */
 
 /** Something a visitor can see on the project's site, as checked there. */
@@ -206,7 +207,7 @@ export const workProjects: readonly WorkProject[] = [
       },
       {
         title: 'Inquiry tracking',
-        text: "we can distinguish messages from booked calls in the site's tracking data. Some inquiries have no recorded source.",
+        text: "we can tell messages from booked calls in the site's tracking data, though the source of a visit isn't always recorded.",
       },
       {
         title: 'Buyer questions',

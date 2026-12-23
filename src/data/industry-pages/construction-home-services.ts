@@ -67,7 +67,7 @@ export const constructionHomeServices: IndustryPage = {
       {
         card: 'local-seo',
         relevance:
-          'A complete Google Business Profile and pages for each service and area, so nearby homeowners can see you do the job.',
+          'A complete Google Business Profile, service pages, and location pages where they help, so nearby homeowners can see you do the job.',
       },
       {
         card: 'meta-google-ads',

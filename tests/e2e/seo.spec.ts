@@ -175,9 +175,10 @@ test('every page refers to the same studio and the same site, by the home page i
 
 /**
  * Claims the site no longer makes, since nothing on record supports them (Sprint 2, 2026-12-23;
- * docs/content-strategy.md): speed scores, why visitors stay, how fast buyers decide, and which ad
- * or visit brought a lead. Read from each page's whole HTML, so the metadata, the structured data,
- * the closed answers, and the alt text are covered with the visible copy.
+ * docs/content-strategy.md): speed scores, why visitors stay, how fast buyers decide, which ad or
+ * visit brought a lead, and that hosting is optional. Read from each page's whole HTML, so the
+ * metadata, the structured data, the closed answers, and the alt text are covered with the visible
+ * copy.
  */
 const RETIRED = [
   '100/100',
@@ -202,6 +203,21 @@ const RETIRED = [
   'looks right in every inbox',
   'never hunts for the button',
   'is the only other ongoing cost',
+  'Hosting and Website Care are separate and optional',
+  'we can distinguish messages from booked calls',
+  'Some inquiries have no recorded source',
+  'Some sources stay unknown',
+  'It works when the goal is specific',
+  'so paid attention is not wasted',
+  'Creates demand among people who fit',
+  'ads that earn attention',
+  'it sends them elsewhere',
+  'Live with inquiry tracking',
+  'which capabilities draw inquiries',
+  'The fastest, lightest site possible',
+  'pages that load instantly',
+  'makes sure a person follows up',
+  'pages for each service and area, so nearby homeowners',
 ];
 
 test('no page repeats a claim the studio cannot show', async ({ request }) => {
