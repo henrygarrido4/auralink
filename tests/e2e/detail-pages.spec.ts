@@ -396,6 +396,43 @@ test('a service page names the city and links on to related pages that exist', a
 });
 
 /**
+ * A question can lead on to the page that answers it further. On the service pages those links are
+ * checked with the invitation's, above; the industry pages have had them since Sprint 2
+ * (2026-12-23), first on construction: the areas a trade covers, and which package has a page per
+ * trade.
+ */
+test("an industry page's answers lead to pages that exist, from the keyboard", async ({
+  page,
+  browserName,
+}) => {
+  const linked = industryRoutes.flatMap(({ page: industry, route }) =>
+    industry.faqs.items.flatMap((faq) => (faq.link ? [{ route, faq, link: faq.link }] : [])),
+  );
+  expect(linked.map(({ link }) => link.href)).toEqual([
+    '/services/local-seo/',
+    '/pricing/#compare',
+  ]);
+  for (const { route, faq, link } of linked) {
+    await test.step(faq.question, async () => {
+      await page.goto(route);
+      const item = faqs(page).filter({ hasText: faq.question });
+      const answer = item.getByRole('link', { name: link.label, exact: true });
+      await expect(answer).toBeHidden();
+      await item.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(answer).toBeVisible();
+      await expect(answer).toHaveAttribute('href', link.href);
+      await page.keyboard.press(tabKey(browserName));
+      await expect(answer).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(link.href);
+      const [, anchor] = link.href.split('#');
+      if (anchor) await expect(page.locator(`#${anchor}`)).toBeInViewport();
+    });
+  }
+});
+
+/**
  * The website packages leave online stores out, so both pages a store owner lands on say that a
  * store is quoted separately and lead to the message form (Sprint 2, 2026-12-23). The heroes' two
  * links are page-hero.spec.ts's.

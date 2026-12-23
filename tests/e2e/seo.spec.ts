@@ -201,6 +201,7 @@ const RETIRED = [
   'render well everywhere',
   'looks right in every inbox',
   'never hunts for the button',
+  'is the only other ongoing cost',
 ];
 
 test('no page repeats a claim the studio cannot show', async ({ request }) => {

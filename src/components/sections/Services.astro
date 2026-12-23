@@ -85,8 +85,9 @@ const textLink =
       <div class="mt-6 h-0.5 w-24 bg-primary" aria-hidden="true"></div>
       {/*
        * Since audit item S1-4 (2026-12-05, S1-2 §1-2) each variant has a paragraph of in-text links:
-       * on the home page, the two services-page cards it has no tile for and the prices; on the hub,
-       * the city and the prices. Neither quotes a figure: prices appear only on /pricing/.
+       * on the home page, the two services-page cards it has no tile for and, since Sprint 2
+       * (2026-12-23), which package fits, with the comparison; on the hub, the city and the prices.
+       * Neither quotes a figure: prices appear only on /pricing/.
        */}
       {!page && (
         <>
@@ -103,9 +104,10 @@ const textLink =
             <a href="/services/meta-google-ads/" class={textLink}>
               Meta and Google ads
             </a>
-            . Website builds come in three packages, each with a one-time price:{' '}
-            <a href="/pricing/" class={textLink}>
-              compare website packages and prices
+            . Which website package fits? Starter puts your services and a contact form on one page.
+            For a gallery or separate service pages,{' '}
+            <a href="/pricing/#compare" class={textLink}>
+              compare all three packages and their one-time prices
             </a>
             .
           </p>

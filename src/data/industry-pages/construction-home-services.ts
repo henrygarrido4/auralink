@@ -183,14 +183,16 @@ export const constructionHomeServices: IndustryPage = {
     intro: 'What owners ask before a project.',
     items: [
       {
-        question: 'How do you handle service areas?',
+        question: 'How do I show homeowners which areas I cover?',
         answer:
-          'In plain text, with pages for the towns that matter most where local search is in scope.',
+          'List the areas you cover near the quote form. If you travel farther for some jobs than others, explain that next to each service. Keep those details consistent with your Google Business Profile.',
+        link: { label: 'How local SEO works for service businesses', href: '/services/local-seo/' },
       },
       {
-        question: 'We do several trades. Does each need its own page?',
+        question: 'Do I need a separate page for each trade?',
         answer:
-          'Each service you want more of should: homeowners search for the problem, not the company.',
+          'Give a trade its own page when you want more of that work, because homeowners often search for the job they need done. Starter is one page, which suits a short service list. Business allows up to five pages. Growth includes individual service pages and up to ten pages in total.',
+        link: { label: 'Compare pages and features by package', href: '/pricing/#compare' },
       },
       {
         question: 'Can you improve our existing site instead of rebuilding?',

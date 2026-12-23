@@ -156,15 +156,15 @@ export const localSeo: ServicePage = {
           'No. We work with the profile you have, help you request access through Google if someone else manages it, and correct it rather than add a second profile, which Google does not allow.',
       },
       {
-        question: 'What affects where we appear in local results?',
+        question: 'How can I tell if local SEO is working?',
         answer:
-          'Google names three factors: relevance, distance from the searcher, and prominence, which includes reviews. Relevance and prominence can improve; distance is fixed, and no one can promise a position.',
+          'Compare the calls and messages you received before and after the changes. How many were for jobs you wanted, and how many led to bookings? Profile clicks and search impressions help explain changes, but a click alone cannot confirm a call or a sale.',
       },
     ],
   },
   invitation: {
     heading: 'Tell us where your customers come from',
-    text: 'Share your business, the areas you serve, and your profile link if you have one; we will say what to fix first.',
+    text: 'We quote local SEO separately from website packages. Tell us what you do, where you work, and which jobs you want more of. Include your Google Business Profile link if you have one.',
     bring: [
       'Your website and Google Business Profile, if you have one',
       'The areas you serve and the services that matter most there',

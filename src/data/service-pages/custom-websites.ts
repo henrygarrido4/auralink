@@ -155,10 +155,10 @@ export const customWebsites: ServicePage = {
           'Yes. We keep what works, rewrite what does not, and set up redirects so existing links and search listings keep working.',
       },
       {
-        question: 'What does a custom site cost to run?',
+        question: 'What will I need to pay for after launch?',
         answer:
-          'A domain and hosting, with no platform licence to renew. Any support agreement you choose is the only other ongoing cost.',
-        link: { label: 'See website packages and prices', href: '/pricing/' },
+          'Budget for your domain and hosting. You can choose a compatible host or opt into Auralink Website Care, which includes hosting for supported sites. Any paid tools or subscriptions you use cost extra.',
+        link: { label: 'Check what Website Care covers', href: '/pricing/#website-care' },
       },
     ],
   },

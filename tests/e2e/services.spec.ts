@@ -557,8 +557,9 @@ test('the services page keeps the heading and lays nine cards in three rows of t
 
 /**
  * The paragraphs of in-text links (audit item S1-4, 2026-12-05, S1-2 §1-2): on the home page, the
- * two services it has no tile for and the prices; on the hub, the city and the prices. Neither
- * quotes a figure: prices appear only on /pricing/.
+ * two services it has no tile for and, since Sprint 2 (2026-12-23), which package fits, with the
+ * comparison; on the hub, the city and the prices. Neither quotes a figure: prices appear only on
+ * /pricing/.
  */
 test('the home introduction links to Local SEO, ads, and the prices; the hub names the city and links to the prices', async ({
   page,
@@ -567,22 +568,26 @@ test('the home introduction links to Local SEO, ads, and the prices; the hub nam
   const home = section(page);
   const intro = home.getByText(/^We also handle/);
   await expect(intro).toHaveText(
-    'We also handle local SEO and Google Business Profiles, plus Meta and Google ads. Website builds come in three packages, each with a one-time price: compare website packages and prices.',
+    'We also handle local SEO and Google Business Profiles, plus Meta and Google ads. Which website package fits? Starter puts your services and a contact form on one page. For a gallery or separate service pages, compare all three packages and their one-time prices.',
   );
   const homeLinks = intro.getByRole('link');
   await expect(homeLinks).toHaveText([
     'local SEO and Google Business Profiles',
     'Meta and Google ads',
-    'compare website packages and prices',
+    'compare all three packages and their one-time prices',
   ]);
   for (const [index, href] of [
     '/services/local-seo/',
     '/services/meta-google-ads/',
-    '/pricing/',
+    '/pricing/#compare',
   ].entries()) {
     await expect(homeLinks.nth(index)).toHaveAttribute('href', href);
   }
   await expect(home).not.toContainText(/\$\d/);
+  // The last one lands on the table that shows the gallery and the service pages by package.
+  await homeLinks.last().click();
+  await expect(page).toHaveURL('/pricing/#compare');
+  await expect(page.locator('#compare')).toBeInViewport();
 
   await page.goto('/services/');
   const hub = section(page).getByText(/^Auralink Studio is based in Houston, Texas/);
