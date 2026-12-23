@@ -33,16 +33,19 @@ The Playwright `seo` suite enforces the measurable parts of this table on every 
 
 Use JSON-LD through typed components in `src/components/seo/`. Only describe what is visible. Use `src/data/site.ts` for the organisation's facts so every page agrees.
 
-| Page       | Types                                                                                                                                                | Required facts                                                                                                             |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Home       | `Organization`, `WebSite`, one graph with `@id`s (`src/components/seo/HomePageSchema.astro`, rendered by the home page alone)                        | name, url, `logo`, `image`, email, telephone, city with no street or postal code, `areaServed`; real `sameAs` only         |
-| Service    | `Service` with `provider` (Organization), `BreadcrumbList`, `FAQPage` for the four visible questions (`src/components/seo/DetailPageSchema.astro`)   | name (the service card's title), description matching the meta description, `serviceType`, `areaServed` only once verified |
-| Industry   | `WebPage` with `audience` (`BusinessAudience`, the industry's name), `BreadcrumbList`, `FAQPage` (same component)                                    | name, description matching the meta description; no client, result, or area claim                                          |
-| Pricing    | `WebPage`, `BreadcrumbList`, `FAQPage`, and two `Service` nodes whose `Offer`s are the visible prices (`src/components/seo/PricingPageSchema.astro`) | prices as shown, from `src/data/pricing.ts`; the monthly plan a `UnitPriceSpecification`; no rating, review, or result     |
-| Case study | `Article` or `CreativeWork`, `BreadcrumbList`                                                                                                        | headline, datePublished, author (Organization), about (the client) only with approval                                      |
-| Article    | `Article`                                                                                                                                            | headline, description, datePublished, dateModified, author                                                                 |
-| About      | `AboutPage` + `Organization` with the email, phone, and city the page shows (`src/components/seo/PageSchema.astro`)                                  | verified facts only; the city as a `PostalAddress` with no street or postal code                                           |
-| Contact    | `ContactPage`                                                                                                                                        | contact details only once verified                                                                                         |
+The home page alone describes the studio and the site in full. Every other page refers to them by the same `@id`s, with the shared `organization` and `website` from `src/data/site.ts`: each page node, the `FAQPage` included, is `isPartOf: website`, and the studio is the page's `about` or a service's `provider`, an offer's `seller`, a project's `creator`. Import the two; never retype them (Sprint 2, 2026-12-23).
+
+| Page       | Types                                                                                                                                                                                                              | Required facts                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Home       | `Organization`, `WebSite`, one graph with `@id`s (`src/components/seo/HomePageSchema.astro`, rendered by the home page alone)                                                                                      | name, url, `logo`, `image`, email, telephone, city with no street or postal code, `areaServed`; real `sameAs` only         |
+| Service    | `Service` with `provider` (Organization), `BreadcrumbList`, `FAQPage` for the four visible questions, and `mainEntityOfPage`, the `WebPage` that belongs to the site (`src/components/seo/DetailPageSchema.astro`) | name (the service card's title), description matching the meta description, `serviceType`, `areaServed` only once verified |
+| Industry   | `WebPage` with `audience` (`BusinessAudience`, the industry's name), `BreadcrumbList`, `FAQPage` (same component)                                                                                                  | name, description matching the meta description; no client, result, or area claim                                          |
+| Pricing    | `WebPage`, `BreadcrumbList`, `FAQPage`, and two `Service` nodes whose `Offer`s are the visible prices (`src/components/seo/PricingPageSchema.astro`)                                                               | prices as shown, from `src/data/pricing.ts`; the monthly plan a `UnitPriceSpecification`; no rating, review, or result     |
+| Work       | `CollectionPage`, `BreadcrumbList`, and an `ItemList` of `CreativeWork`s made by the studio (`src/components/seo/WorkPageSchema.astro`)                                                                            | the visible lead of each project; only our own website carries the site's `@id`, a concept never does                      |
+| Case study | `Article` or `CreativeWork`, `BreadcrumbList`                                                                                                                                                                      | headline, datePublished, author (Organization), about (the client) only with approval                                      |
+| Article    | `Article`                                                                                                                                                                                                          | headline, description, datePublished, dateModified, author                                                                 |
+| About      | `AboutPage` + `Organization` with the email, phone, and city the page shows (`src/components/seo/PageSchema.astro`)                                                                                                | verified facts only; the city as a `PostalAddress` with no street or postal code                                           |
+| Contact    | `ContactPage`                                                                                                                                                                                                      | contact details only once verified                                                                                         |
 
 The home page's graph, in outline (the component adds the description, logo, image, email, telephone, address, area served, and contact point from `src/data/site.ts`; Google's Rich Results Test read that graph, before `image` was added, as two valid items with no errors on 2026-11-27):
 
@@ -77,6 +80,11 @@ Example for a service page:
   "serviceType": "WordPress website development",
   "description": "Same summary as the page's meta description.",
   "provider": { "@id": "https://auralinkstudio.com/#organization" },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "url": "https://auralinkstudio.com/services/wordpress-development/",
+    "isPartOf": { "@id": "https://auralinkstudio.com/#website" }
+  },
   "url": "https://auralinkstudio.com/services/wordpress-development/"
 }
 ```

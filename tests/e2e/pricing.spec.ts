@@ -764,6 +764,7 @@ test.describe('questions', () => {
     await expect(items.locator('summary h3')).toHaveText(
       pricingFaqs.items.map((item) => item.question),
     );
+    await expect(items.locator('p')).toHaveText(pricingFaqs.items.map((item) => item.answer));
     const first = items.first();
     const summary = first.locator('summary');
     await expect(first).toHaveJSProperty('open', false);
@@ -826,16 +827,23 @@ test.describe('questions', () => {
       `${site.url}${ROUTE}`,
     ]);
 
+    type Offer = { price: number; priceCurrency: string; seller: { '@id': string } };
     const services = nodes.filter((node) => node['@type'] === 'Service') as {
       name: string;
-      provider: { name: string };
-      offers: { price: number; priceCurrency: string }[] | { price: number; priceCurrency: string };
+      provider: { name: string; '@id': string };
+      offers: Offer | Offer[];
     }[];
     expect(services.map((service) => service.name)).toEqual([
       'Website design and development',
       websiteCare.plan.name,
     ]);
-    for (const service of services) expect(service.provider.name).toBe(site.name);
+    // The studio does the work and sells it, by the home page's id for it (Sprint 2, 2026-12-23).
+    for (const { provider, offers } of services) {
+      expect(provider.name).toBe(site.name);
+      for (const party of [provider, ...[offers].flat().map((offer) => offer.seller)]) {
+        expect(party['@id']).toBe(`${site.url}/#organization`);
+      }
+    }
     const [websites, care] = services;
     expect(
       (websites.offers as { price: number }[]).map((offer) => offer.price),

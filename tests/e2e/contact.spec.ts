@@ -9,6 +9,7 @@ import {
   primaryCta,
   serviceCards,
   servicesPageCards,
+  site,
 } from '../../src/data/site';
 import { watchConsole } from './console';
 import { builtRoutes } from './routes';
@@ -946,6 +947,7 @@ test('the address, number, and city are in the hero, whichever tab shows, and in
   expect(schema['@type']).toBe('ContactPage');
   expect(schema.about).toMatchObject({
     '@type': 'Organization',
+    '@id': `${site.url}/#organization`,
     email: contactDetails.email,
     telephone: contactDetails.phone.href.replace('tel:', ''),
   });

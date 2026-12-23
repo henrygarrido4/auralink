@@ -196,8 +196,9 @@ test('the structured data carries the city and the ways to reach the studio that
     .find((block) => block['@type'] === 'AboutPage');
   expect(about?.about).toEqual({
     '@type': 'Organization',
+    '@id': `${site.url}/#organization`,
     name: site.name,
-    url: site.url,
+    url: `${site.url}/`,
     email: contactDetails.email,
     telephone: contactDetails.phone.href.replace('tel:', ''),
     address: {

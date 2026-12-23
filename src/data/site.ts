@@ -20,6 +20,25 @@ export const site = {
   language: 'en',
 } as const;
 
+/**
+ * The studio and the site as every page's structured data refers to them (src/components/seo/): the
+ * two nodes the home page's graph describes in full, by the same `@id`, so all pages describe one
+ * studio and one site. A page adds only what it shows itself (Sprint 2, 2026-12-23).
+ */
+export const organization = {
+  '@type': 'Organization',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  url: `${site.url}/`,
+} as const;
+
+export const website = {
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  name: site.name,
+  url: `${site.url}/`,
+} as const;
+
 /** The ways to reach the studio directly, and the call it offers. */
 export interface ContactDetails {
   /** The studio's address, as displayed. */

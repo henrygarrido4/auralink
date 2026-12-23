@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from './fixtures';
 import { serviceCardById } from '../../src/data/detail-pages';
-import { workCta } from '../../src/data/site';
+import { site, workCta } from '../../src/data/site';
 import {
   featuredWork,
   ownSiteCta,
@@ -418,12 +418,12 @@ test('each project tells the challenge, the solution, and the services, and ends
         await expect(section.locator('a[target="_blank"]')).toHaveCount(0);
         return;
       }
-      const site = section.getByRole('link', { name: siteLinkName(project) });
-      await outlined(site);
-      await expect(site).toHaveAttribute('href', project.link.href);
-      await expect(site).toHaveAttribute('target', '_blank');
-      await expect(site).toHaveAttribute('rel', /\bnoopener\b/);
-      await expect(site).not.toHaveAttribute('aria-describedby');
+      const visit = section.getByRole('link', { name: siteLinkName(project) });
+      await outlined(visit);
+      await expect(visit).toHaveAttribute('href', project.link.href);
+      await expect(visit).toHaveAttribute('target', '_blank');
+      await expect(visit).toHaveAttribute('rel', /\bnoopener\b/);
+      await expect(visit).not.toHaveAttribute('aria-describedby');
     });
   }
 });
@@ -534,9 +534,22 @@ test('the JSON-LD describes the page, the trail, and one item per project', asyn
     'Home',
     'Work',
   ]);
-  const items = graph[2].itemListElement as { item: { name: string; url: string } }[];
-  expect(items.map((entry) => entry.item.name)).toEqual(workProjects.map((p) => p.name));
-  expect(items.map((entry) => entry.item.url)).toEqual(workProjects.map((p) => p.link.href));
+  // Each item is its project, made by the studio. Only our own website is the site itself, under
+  // the home page's id; a concept is somebody else's name and never carries it.
+  const items = graph[2].itemListElement as { position: number; item: Record<string, unknown> }[];
+  expect(items.map((entry) => entry.position)).toEqual(workProjects.map((_, index) => index + 1));
+  for (const [index, project] of workProjects.entries()) {
+    const { item } = items[index];
+    expect(item).toMatchObject({
+      '@type': 'CreativeWork',
+      name: project.name,
+      description: project.description,
+      url: project.link.href,
+      mainEntityOfPage: `${site.url}/work/#${project.id}`,
+      creator: { '@id': `${site.url}/#organization` },
+    });
+    expect(item['@id'], project.name).toBe(project.ownSite ? `${site.url}/#website` : undefined);
+  }
 });
 
 test.describe('without JavaScript', () => {

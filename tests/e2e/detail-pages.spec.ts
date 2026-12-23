@@ -101,7 +101,9 @@ test.describe('questions', () => {
   });
 
   test('the FAQ markup repeats the visible questions and answers', async ({ page }) => {
-    for (const { page: data, route } of [serviceRoutes[4], industryRoutes[0]]) {
+    // Every page, since its copy changes on its own (Sprint 2, 2026-12-23).
+    test.setTimeout((serviceRoutes.length + industryRoutes.length) * 2_000);
+    for (const { page: data, route } of [...serviceRoutes, ...industryRoutes]) {
       await test.step(route, async () => {
         await page.goto(route);
         const nodes = await graph(page);
@@ -117,6 +119,9 @@ test.describe('questions', () => {
         await expect(faqs(page).locator('summary h3')).toHaveText(
           data.faqs.items.map((item) => item.question),
         );
+        await expect(faqs(page).locator('p')).toHaveText(
+          data.faqs.items.map((item) => item.answer),
+        );
       });
     }
   });
@@ -124,25 +129,41 @@ test.describe('questions', () => {
   test('a service page describes a Service by its card; an industry page a WebPage for that audience', async ({
     page,
   }) => {
-    await page.goto(serviceRoutes[1].route);
-    const service = (await graph(page)).find((node) => node['@type'] === 'Service') as {
-      name: string;
-      provider: { '@id': string; name: string };
-      url: string;
-    };
-    expect(service.name).toBe(serviceCardById(servicePages[1].card).title);
-    expect(service.provider.name).toBe(site.name);
-    // The same entity as the home page's Organization (audit item F16).
-    expect(service.provider['@id']).toBe(`${site.url}/#organization`);
-    expect(service.url).toBe(`${site.url}${serviceRoutes[1].route}`);
-
-    await page.goto(industryRoutes[2].route);
-    const webPage = (await graph(page)).find((node) => node['@type'] === 'WebPage') as {
-      name: string;
-      audience: { '@type': string; name: string };
-    };
-    expect(webPage.name).toBe(industryPages[2].name);
-    expect(webPage.audience).toEqual({ '@type': 'BusinessAudience', name: industryPages[2].name });
+    test.setTimeout((serviceRoutes.length + industryRoutes.length) * 2_000);
+    // The same studio and the same site as the home page's (audit items F16 and S2-2).
+    const studio = { '@id': `${site.url}/#organization`, name: site.name };
+    const isPartOf = { '@id': `${site.url}/#website`, name: site.name };
+    for (const { page: data, route } of serviceRoutes) {
+      await test.step(route, async () => {
+        await page.goto(route);
+        const name = serviceCardById(data.card).title;
+        const url = `${site.url}${route}`;
+        // The page belongs to the site; the service is what the page is about.
+        expect((await graph(page))[0]).toMatchObject({
+          '@type': 'Service',
+          name,
+          serviceType: name,
+          description: data.metaDescription,
+          url,
+          provider: studio,
+          mainEntityOfPage: { '@type': 'WebPage', name, url, isPartOf },
+        });
+      });
+    }
+    for (const { page: data, route } of industryRoutes) {
+      await test.step(route, async () => {
+        await page.goto(route);
+        expect((await graph(page))[0]).toMatchObject({
+          '@type': 'WebPage',
+          name: data.name,
+          description: data.metaDescription,
+          url: `${site.url}${route}`,
+          isPartOf,
+          about: studio,
+          audience: { '@type': 'BusinessAudience', name: data.name },
+        });
+      });
+    }
   });
 });
 

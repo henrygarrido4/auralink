@@ -65,3 +65,80 @@ test('the home page carries the Organization and WebSite graph once', async ({ p
     'a WebSite node',
   ).toBe(true);
 });
+
+type Node = Record<string, unknown>;
+
+/** Every object in a JSON-LD document, however deep, with the property that holds it. */
+const nodesOf = (value: unknown, property = ''): { property: string; node: Node }[] => {
+  if (Array.isArray(value)) return value.flatMap((entry) => nodesOf(entry, property));
+  if (typeof value !== 'object' || value === null) return [];
+  return [
+    { property, node: value as Node },
+    ...Object.entries(value).flatMap(([key, entry]) => nodesOf(entry, key)),
+  ];
+};
+
+/**
+ * One studio and one site on every page (Sprint 2, 2026-12-23): the ids the home page's graph
+ * defines, on every reference to either, at any depth. An id somewhere in the script is not
+ * enough: until then the hubs, pricing, and work pages named the studio 17 times without one.
+ */
+test('every page refers to the same studio and the same site, by the home page ids', async ({
+  request,
+}) => {
+  const studio = { '@type': 'Organization', '@id': `${SITE}/#organization` };
+  const site = { '@type': 'WebSite', '@id': `${SITE}/#website` };
+  const shared = { name: 'Auralink Studio', url: `${SITE}/` };
+  /** The properties that hold the studio, and the one that holds the site. */
+  const studioProperties = ['about', 'provider', 'seller', 'creator'];
+  const pageTypes = ['WebPage', 'AboutPage', 'CollectionPage', 'ContactPage', 'FAQPage'];
+  const studioReferences: Record<string, number> = {};
+
+  const routes = builtRoutes();
+  expect(routes, 'every page of the site').toHaveLength(33);
+  for (const route of routes) {
+    await test.step(route, async () => {
+      const html = await (await request.get(route)).text();
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)];
+      expect(blocks, 'one JSON-LD block').toHaveLength(1);
+      const nodes = nodesOf(JSON.parse(blocks[0][1]));
+      const typed = (type: string) => nodes.filter(({ node }) => node['@type'] === type);
+
+      expect(typed('Organization').length, 'names the studio').toBeGreaterThan(0);
+      expect(typed('WebSite').length, 'names the site').toBeGreaterThan(0);
+      for (const { node } of typed('Organization')) {
+        expect(node).toMatchObject({ ...studio, ...shared });
+      }
+      for (const { node } of typed('WebSite')) expect(node).toMatchObject({ ...site, ...shared });
+
+      for (const { property, node } of nodes) {
+        if (studioProperties.includes(property)) expect(node, property).toMatchObject(studio);
+        if (property === 'isPartOf') expect(node, property).toMatchObject(site);
+        if (property === 'publisher') expect(node, property).toEqual({ '@id': studio['@id'] });
+        // A page says which site it belongs to, the questions included.
+        if (pageTypes.includes(node['@type'] as string)) {
+          expect(node.isPartOf, `${String(node['@type'])} belongs to the site`).toBeTruthy();
+        }
+        // The studio's street address stays private, and nothing is claimed that no page shows.
+        for (const key of ['streetAddress', 'postalCode', 'sameAs', 'aggregateRating', 'review']) {
+          expect(node, `no ${key}`).not.toHaveProperty(key);
+        }
+      }
+      if (route !== '/pricing/') expect(typed('Offer'), 'prices only on /pricing/').toEqual([]);
+      studioReferences[route] = typed('Organization').length;
+    });
+  }
+
+  // The references that carried no id before, still there and still one per role.
+  expect(studioReferences).toMatchObject({
+    '/about/': 1,
+    '/contact/': 1,
+    '/industries/': 1,
+    '/privacy/': 1,
+    '/services/': 1,
+    // The page, two providers, three packages, and the monthly plan.
+    '/pricing/': 7,
+    // The page and the maker of each of the four projects.
+    '/work/': 5,
+  });
+});

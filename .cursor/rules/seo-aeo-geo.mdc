@@ -25,7 +25,7 @@ Render JSON-LD through components in `src/components/seo/` with typed props, inj
 | Page | Types |
 | --- | --- |
 | Home | `Organization` and `WebSite` in one graph with `@id`s (`src/components/seo/HomePageSchema.astro`, from the home page's `head` slot only, never from the layout): name, url, the favicon as `logo`, the social image, the approved email and number, the city with no street or postal code, the area served; `sameAs` for real profiles only |
-| Service pages | `Service` with `provider` referencing the Organization, plus `BreadcrumbList` |
+| Service pages | `Service` with `provider` referencing the Organization and `mainEntityOfPage` the page, plus `BreadcrumbList` |
 | Case studies | `CreativeWork` or `Article` with `about`, plus `BreadcrumbList` |
 | Insights articles | `Article` (headline, datePublished, dateModified, author as Organization or Person) |
 | About | `AboutPage` with the Organization |
@@ -33,9 +33,10 @@ Render JSON-LD through components in `src/components/seo/` with typed props, inj
 | Privacy policy | `WebPage` (`src/components/seo/PageSchema.astro`) |
 | Pricing | `WebPage`, `BreadcrumbList`, `FAQPage`, and `Service` nodes whose `Offer`s repeat the visible prices (`src/components/seo/PricingPageSchema.astro`, from `src/data/pricing.ts`) |
 
+- Every page but the home page refers to the studio and the site with `organization` and `website` from `src/data/site.ts` (the home graph's `@id`s): `isPartOf: website` on every page node, `FAQPage` included. Never retype either node.
 - `FAQPage` markup is allowed only where each question and answer is visible on the page. Google stopped showing FAQ rich results in May 2026, so do not expect a search appearance from it; keep it when the content is genuinely a FAQ because other engines and assistants may read it.
 - Do not add `AggregateRating`, `Review`, or award markup without real, verifiable data.
-- The JSON must parse; `tests/e2e/seo.spec.ts` fails on invalid JSON-LD.
+- The JSON must parse; `tests/e2e/seo.spec.ts` fails on invalid JSON-LD and on any reference to the studio or the site without its `@id`.
 
 ## Answer engine optimisation (AEO)
 
