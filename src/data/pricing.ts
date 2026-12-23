@@ -191,8 +191,8 @@ export const packagesSection = {
     text: 'After launch, choose Auralink Website Care or host your finished website with a compatible provider.',
   },
   note: 'Delivery timelines are estimates and depend on timely content, feedback, and approvals. The two-week preview is a design milestone, not a promise of a completed website. Complex requirements are quoted separately.',
-  /** Under the hosting line: the concepts, labelled as concepts (S1-2 §4, M6, 2026-12-05). */
-  workLink: { label: "See the concept websites we've built", href: '/work/' },
+  /** Portfolio link under the hosting line. */
+  workLink: { label: 'Explore live websites and design concepts', href: '/work/' },
 } as const;
 
 /** A cell of the comparison table: included, not included, or a short value. */
@@ -388,7 +388,7 @@ export const pricingFaqs: FaqList = {
     {
       question: 'Is the website price a one-time payment?',
       answer:
-        'Yes. Each package is a one-time price for the design and build of your website: $1,095 for Starter, $1,895 for Business, and $2,895 for Growth. It is paid in two parts, a 50% deposit to reserve the project and the remaining 50% before launch or final handoff. Hosting and Website Care are separate and optional.',
+        "Yes. Each package is a one-time price for the design and build of your website: $1,095 for Starter, $1,895 for Business, and $2,895 for Growth. It is paid in two parts, a 50% deposit to reserve the project and the remaining 50% before launch or final handoff. Hosting is a separate cost: your site needs it once it's live, and you can use a compatible provider or our optional Website Care plan.",
     },
     {
       question: 'Is hosting included?',

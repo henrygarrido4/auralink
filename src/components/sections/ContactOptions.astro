@@ -16,13 +16,14 @@ import type { IconName } from '@/lib/icons';
  *
  * The two paths stay independent: neither asks for the other first, and switching keeps
  * everything each holds, since the panel not chosen is only `hidden`. The behaviour is in
- * src/lib/contact-tabs.ts (the WAI-ARIA tabs pattern, the fragment in the URL, Back and Forward)
+ * src/lib/contact-tabs.ts (the WAI-ARIA tabs pattern, the fragment in the URL, Back and Forward,
+ * and the page's links to itself, followed in place so that a draft is never lost to a reload)
  * and src/lib/booking-embed.ts (the scheduler). The tab ids are the fragments the rest of the
  * site links to, `contactRoutes` in src/data/site.ts: `#book-call` and `#send-message`.
  *
  * Without JavaScript the tab bar stays hidden and the two panels follow one another as plain
- * sections, each under its own heading, the scheduler's panel offering its link to Calendly and
- * the form validated and posted by the browser. The small inline script under the card applies
+ * sections, each with a fragment and heading. The first links to Calendly. The browser validates
+ * and posts the form in the second. The small inline script under the card applies
  * the first choice while the HTML is still parsing, so the page never paints both panels and
  * then hides one. Before that it mends a link that Facebook or Instagram changed on the way in,
  * so such a link opens its tab like a plain fragment (the owner's decision, 2026-11-24).
@@ -52,7 +53,7 @@ const tabs: readonly Tab[] = [
  * the navbar, lands the card's top edge in view rather than under the bar.
  */
 const tab =
-  'group inline-flex min-h-14 scroll-mt-10 items-center justify-center gap-2.5 rounded-md px-3 text-center text-sm leading-tight font-bold text-base-content/70 select-none aria-[selected=false]:hover:bg-base-100 aria-[selected=false]:hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral aria-selected:bg-neutral aria-selected:text-neutral-content aria-selected:shadow-sm sm:scroll-mt-16 sm:px-5 sm:text-base';
+  'group inline-flex min-h-14 scroll-mt-10 items-center justify-center gap-2.5 rounded-md px-3 text-center text-sm leading-tight font-bold text-base-content/70 select-none aria-[selected=false]:hover:bg-base-100 aria-[selected=false]:hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral data-keyboard-focus:outline-2 data-keyboard-focus:outline-offset-2 data-keyboard-focus:outline-neutral aria-selected:bg-neutral aria-selected:text-neutral-content aria-selected:shadow-sm sm:scroll-mt-16 sm:px-5 sm:text-base';
 /** A panel takes focus from its tab: the ring sits inside the card's edge, which has no room outside. */
 const panel =
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-neutral';
@@ -70,7 +71,7 @@ const panel =
     class="mx-4 mt-4 grid grid-cols-2 gap-1.5 rounded-lg bg-base-200 p-1.5 sm:mx-8 sm:mt-8 lg:mx-10 lg:mt-10"
   >
     {tabs.map((item) => (
-      <button type="button" id={item.id} data-contact-tab={item.id} class={tab}>
+      <button type="button" data-contact-tab={item.id} class={tab}>
         <Icon name={item.icon} class="size-5 shrink-0 group-aria-selected:text-primary" />
         {item.label}
       </button>
@@ -78,7 +79,7 @@ const panel =
   </div>
 
   <section
-    id="book-call-panel"
+    id="book-call"
     data-contact-panel="book-call"
     aria-labelledby="book-call-heading"
     class={panel}
@@ -87,7 +88,7 @@ const panel =
   </section>
 
   <section
-    id="send-message-panel"
+    id="send-message"
     data-contact-panel="send-message"
     aria-labelledby="inquiry-title"
     class:list={['px-6 py-8 sm:px-8 lg:px-10 lg:py-10', panel]}
@@ -110,17 +111,25 @@ const panel =
  * (BaseLayout.astro), so in practice its tags read the mended address. The page then opens on
  * the tab and scrolls to it as for a plain fragment (src/lib/contact-tabs.ts).
  *
- * Then applies the first choice as soon as the card is parsed: the bar shows, the panel the URL's
- * fragment does not name is hidden, and the scheduler's container takes the room it will need
- * (`idle`; without a script it keeps the smaller room its placeholder needs), all before the
- * browser paints the section. Kept to what the eye would catch; src/lib/contact-tabs.ts and
- * src/lib/booking-embed.ts do the rest once the page's scripts run.
+ * Then applies the first choice as soon as the card is parsed: the bar shows, the panel not chosen
+ * (by the URL's fragment, else by the tab noted on the history entry) is hidden, and the
+ * scheduler's container takes the room it will need (`idle`; without a script it keeps the smaller
+ * room its placeholder needs), all before the browser paints the section. Kept to what the eye
+ * would catch; src/lib/contact-tabs.ts and src/lib/booking-embed.ts do the rest once the page's
+ * scripts run.
  */}
 <script is:inline>
   (() => {
     const root = document.querySelector('[data-contact-tabs]');
     if (!root) return;
-    const ids = Array.from(root.querySelectorAll('[data-contact-tab]'), (tab) => tab.id);
+    // With scripts off, fragments land on the visible sections. Only move their ids to the
+    // buttons when the tab bar can take over, before the browser follows the fragment.
+    const panels = root.querySelectorAll('[data-contact-panel]');
+    for (const panel of panels) panel.id = `${panel.dataset.contactPanel}-panel`;
+    const ids = Array.from(root.querySelectorAll('[data-contact-tab]'), (tab) => {
+      tab.id = tab.dataset.contactTab;
+      return tab.id;
+    });
     // A malformed % sequence names no tab, instead of throwing and stopping the script.
     const decode = (text) => {
       try {
@@ -129,7 +138,7 @@ const panel =
         return '';
       }
     };
-    // A fragment's name is its part before any "&" or "?". `fromHash` in src/lib/contact-tabs.ts
+    // A fragment's name is its part before any "&" or "?". `named` in src/lib/contact-tabs.ts
     // reads it the same way and this script cannot import it: the two must match.
     const nameIn = (fragment) => decode(fragment.split(/[&?]/)[0]);
 
@@ -161,10 +170,12 @@ const panel =
     }
 
     const hash = nameIn(location.hash.slice(1));
-    const chosen = ids.includes(hash) ? hash : ids[0];
+    // Back or a reload, on a fragment that names no tab: the one `noted` there (contact-tabs.ts).
+    const noted = history.state?.contactTab;
+    const chosen = [hash, noted].find((id) => ids.includes(id)) ?? ids[0];
     const list = root.querySelector('[data-contact-tablist]');
     if (list) list.hidden = false;
-    for (const panel of root.querySelectorAll('[data-contact-panel]')) {
+    for (const panel of panels) {
       panel.hidden = panel.getAttribute('data-contact-panel') !== chosen;
     }
     for (const embed of root.querySelectorAll('[data-booking-embed]')) {

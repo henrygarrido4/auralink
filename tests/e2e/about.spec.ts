@@ -17,11 +17,11 @@ import {
  * the owner's portrait (AboutStory.astro), how it works as the three `whyPillars` on numbered
  * cards on the dark band (AboutPrinciples.astro), what it does as the service catalogue's three
  * cards on white cards (website development and search visibility linking to each catalogue
- * service's page, digital advertising listing its own services as plain text) and the hub's
- * "View all services" (AboutServices.astro), then the shared contact banner. The portrait is lazy, sized, and
- * described; its panel and bar are decorative. From lg the portrait sits right of the copy and
- * the pillar and service cards share a row; below lg everything stacks. Nothing in these sections
- * animates, and the page ships no island.
+ * service's page, digital advertising naming its own two over one link to their page) and the
+ * hub's "View all services" (AboutServices.astro), then the shared contact banner. The portrait is
+ * lazy, sized, and described; its panel and bar are decorative. From lg it sits right of the copy
+ * and the pillar and service cards share a row; below lg everything stacks. Nothing in these
+ * sections animates, and the page ships no island.
  *
  * Where the studio is based, the city the owner gave on 2026-11-22 (`businessLocation`), is said
  * as eylercreative.com/about says its own: in the hero's description, then in a smaller block
@@ -45,8 +45,9 @@ const PRINCIPLES_LEAD =
   'Thoughtful websites. Built for performance. A partner invested in your business.';
 const SERVICES_HEADING = 'Websites built to help your business grow.';
 const GROUPS = ['Website development', 'Digital advertising', 'Search visibility'];
-/** The digital advertising card's own services, shown as plain text while they have no page. */
+/** The digital advertising card's own services: plain text, since one page presents both. */
 const ADVERTISING = ['Google Ads management', 'Meta (Facebook & Instagram) advertising'];
+const ADVERTISING_LINK = 'See how we plan Meta and Google Ads campaigns';
 
 const story = (page: Page) => page.getByRole('region', { name: STORY_HEADING });
 const principles = (page: Page) => page.getByRole('region', { name: PRINCIPLES_HEADING });
@@ -196,8 +197,9 @@ test('the structured data carries the city and the ways to reach the studio that
     .find((block) => block['@type'] === 'AboutPage');
   expect(about?.about).toEqual({
     '@type': 'Organization',
+    '@id': `${site.url}/#organization`,
     name: site.name,
-    url: site.url,
+    url: `${site.url}/`,
     email: contactDetails.email,
     telephone: contactDetails.phone.href.replace('tel:', ''),
     address: {
@@ -244,8 +246,9 @@ test('shows how the studio works as the three pillars, numbered, with their chec
   }
 });
 
-test('lists the website and search services as links, advertising as plain text', async ({
+test('links the website and search services to their pages, and advertising to its one page', async ({
   page,
+  browserName,
 }) => {
   await page.goto('/about/');
   const section = offer(page);
@@ -266,14 +269,27 @@ test('lists the website and search services as links, advertising as plain text'
       `${service.name} omitted`,
     ).toHaveCount(0);
   }
-  // Digital advertising lists its own services as plain text, with no destination page yet.
-  for (const name of ADVERTISING) {
-    await expect(section.getByText(name, { exact: true })).toBeVisible();
-    await expect(section.getByRole('link', { name, exact: true })).toHaveCount(0);
-  }
-  // Every link in the cards is one of those linked services; the hub's own call follows the cards.
+  // Digital advertising names its two services, then links once to the page that presents both
+  // (Sprint 2, 2026-12-23): in the card, reached with Tab, with a visible ring, and built.
+  const advertising = cards(section).filter({
+    has: page.getByRole('heading', { name: 'Digital advertising' }),
+  });
+  await expect(advertising.getByRole('listitem')).toHaveText(ADVERTISING);
+  const campaigns = advertising.getByRole('link');
+  await expect(campaigns).toHaveCount(1);
+  await expect(campaigns).toHaveAccessibleName(ADVERTISING_LINK);
+  await expect(campaigns).toHaveAttribute('href', '/services/meta-google-ads/');
+  expect((await campaigns.boundingBox())!.height, 'a 44px target').toBeGreaterThanOrEqual(44);
+  expect((await page.request.get('/services/meta-google-ads/')).status()).toBe(200);
+  await cards(section).first().getByRole('link').last().focus();
+  // WebKit's Tab skips links, as Safari's does by default: Option+Tab reaches them.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await expect(campaigns).toBeFocused();
+  await expect(campaigns, 'a visible ring').toHaveCSS('outline-style', 'solid');
+
+  // Every link in the cards is one of those; the hub's own call follows the cards.
   const cardLinks = section.getByRole('list').first().getByRole('link');
-  await expect(cardLinks).toHaveCount(linked.length);
+  await expect(cardLinks).toHaveCount(linked.length + 1);
   const hub = section.getByRole('link', { name: servicesCta.label, exact: true });
   await expect(hub).toHaveAttribute('href', servicesCta.href!);
   await expect(hub, 'the secondary button').toHaveClass(/\bbtn-secondary\b/);

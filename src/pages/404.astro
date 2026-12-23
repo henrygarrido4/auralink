@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageIntro from '@/components/sections/PageIntro.astro';
+import Button from '@/components/ui/Button.astro';
+import { servicesCta, workCta } from '@/data/site';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="Find your way back to the Auralink Studio home page, explore our services or browse our website projects."
+  noindex
+  showContactBanner={false}
+>
+  <PageIntro
+    eyebrow="Error 404"
+    title="Page not found."
+    highlight="not found."
+    description="This link may be out of date. Try the home page or jump straight to our services and projects."
+    compactOnMobile
+  >
+    <nav
+      slot="actions"
+      aria-label="Suggested pages"
+      class="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center"
+    >
+      <Button href="/" size="lg" class="focus-visible:outline-neutral-content">
+        Go home
+      </Button>
+      {[servicesCta, workCta].map(({ href, label }) => (
+        <a
+          href={href}
+          class="inline-flex min-h-11 items-center justify-center rounded-sm px-2 font-bold underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  </PageIntro>
+</BaseLayout>

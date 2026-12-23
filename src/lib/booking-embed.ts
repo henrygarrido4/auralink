@@ -40,15 +40,12 @@
  * also pushes `book_discovery_call` (`trackBooking`), once per message, right after the lead, so
  * the container can tell a booked call from a sent message; `generate_lead` is unchanged.
  *
- * Where the visitor came from. The visit's `utm_*` tags (src/lib/attribution.ts) are set on the
- * scheduler's address and on the placeholder's link (`data-booking-link`), so Calendly stores them
- * with the booking. Calendly records the five standard UTM parameters, up to 255 characters each,
- * from the scheduling link or the embed's address, and no other parameter, so the click id stays
- * on this side (https://help.calendly.com/hc/en-us/articles/4406950779799-How-to-source-track-your-Calendly-embed-with-UTM-parameters,
- * docs/architecture.md, "Analytics").
+ * Where the visitor came from. The scheduler and the placeholder's link (`data-booking-link`)
+ * take only the visit's five campaign tags (src/lib/attribution.ts). The click id stays here.
+ * See docs/architecture.md, "Analytics: lead attribution".
  */
 
-import { withUtm } from './attribution';
+import { getAttribution, withUtm } from './attribution';
 import { trackBooking, trackLead } from './lead-tracking';
 
 const SCRIPT_SRC = 'https://assets.calendly.com/assets/external/widget.js';
@@ -70,6 +67,7 @@ declare global {
     Calendly?: {
       initInlineWidget(options: {
         url: string;
+        utm: ReturnType<typeof bookingCampaign>;
         parentElement: HTMLElement;
         resize?: boolean;
       }): void;
@@ -78,6 +76,22 @@ declare global {
 }
 
 let script: Promise<void> | undefined;
+
+/**
+ * Calendly fills missing keys from the current page. Explicit empty values keep an untagged
+ * first visit untagged, even when a later link adds a campaign or Salesforce id (S2-3).
+ */
+function bookingCampaign() {
+  const first = getAttribution();
+  return {
+    utmSource: first.utm_source ?? '',
+    utmMedium: first.utm_medium ?? '',
+    utmCampaign: first.utm_campaign ?? '',
+    utmContent: first.utm_content ?? '',
+    utmTerm: first.utm_term ?? '',
+    salesforceUuid: '',
+  };
+}
 
 /** Fetches Calendly's script once; a second caller shares the first request. */
 function loadScript(): Promise<void> {
@@ -157,10 +171,11 @@ function enhance(embed: HTMLElement): void {
     patience = window.setTimeout(() => failed(SLOW), PATIENCE);
     loadScript()
       .then(() => {
-        const widget = new URL(withUtm(url));
+        const widget = new URL(url);
         widget.searchParams.set('hide_event_type_details', '1');
         window.Calendly!.initInlineWidget({
           url: widget.href,
+          utm: bookingCampaign(),
           parentElement: embed,
           resize: true,
         });

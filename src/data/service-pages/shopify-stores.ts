@@ -1,4 +1,5 @@
 import type { ServicePage } from '../detail-pages';
+import { contactRoutes } from '../site';
 
 /** /services/shopify-development/: the Shopify Stores card. Proposed copy (2026-11-20). */
 export const shopifyStores: ServicePage = {
@@ -160,13 +161,14 @@ export const shopifyStores: ServicePage = {
   },
   invitation: {
     heading: 'Tell us what you sell',
-    text: 'Share your store or product range and what shoppers find hard today, and we will suggest a structure and say what the platform can and cannot do.',
+    text: 'We quote Shopify projects separately from our website packages. Send us your store link or product list and tell us what you want shoppers to be able to do.',
     bring: [
       'Your current store address or product list',
       'How customers choose between products',
       'The apps or tools you already use',
     ],
     links: [
+      { label: 'Request a custom Shopify quote', href: contactRoutes.sendMessage },
       { label: 'Email journeys for online stores', href: '/services/email-marketing/' },
       {
         label: 'Stores for retail and consumer brands',

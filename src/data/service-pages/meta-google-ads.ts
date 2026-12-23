@@ -22,7 +22,7 @@ export const metaGoogleAds: ServicePage = {
     heading: 'For businesses with an offer to promote and someone to answer.',
     lead: 'Paid advertising on Google, Facebook, and Instagram puts a specific offer in front of people likely to want it and sends them to a page built to turn interest into an inquiry. Auralink Studio, based in Houston, Texas, also builds websites, so the ads and the page they send people to are planned together.',
     paragraphs: [
-      "It works when the goal is specific and someone is ready to respond. We plan around one goal, pick the platform that fits how people find the offer, and make the page keep the ad's promise; we never promise leads or a return.",
+      "It suits a business with a specific goal and someone ready to respond. We plan around one goal, pick the platform that fits how people find the offer, and make the page keep the ad's promise; we never promise leads or a return.",
     ],
     aside: {
       heading: 'When it fits',
@@ -41,7 +41,7 @@ export const metaGoogleAds: ServicePage = {
         },
         {
           title: 'Someone to respond',
-          text: 'Inquiries get a prompt reply, so paid attention is not wasted.',
+          text: 'Someone on your team is ready to reply when an inquiry comes in.',
         },
       ],
     },
@@ -105,12 +105,12 @@ export const metaGoogleAds: ServicePage = {
           {
             label: 'Convert',
             title: 'Inquiry',
-            text: 'A call, form, message, or booking, recorded by approved tracking, so you know which ad brought it.',
+            text: 'With the tracking you approve, we can compare reported inquiries and bookings by campaign. We may not know which campaign prompted every inquiry.',
           },
           {
             label: 'Respond',
             title: 'Follow-up',
-            text: 'Your team replies and notes the outcome, so the report can say which inquiries became customers.',
+            text: 'Your team records which inquiries led to sales. We can compare those notes with the campaign reports.',
           },
         ],
         note: 'Illustrative. Platforms, budget, pages, and follow-up are decided with you.',
@@ -130,10 +130,10 @@ export const metaGoogleAds: ServicePage = {
           },
           {
             title: 'Facebook and Instagram',
-            intro: 'Creates demand among people who fit.',
+            intro: "Shows your offer to people who weren't searching for it.",
             items: [
               'Reaches people chosen by location, interests, and behaviour',
-              'Image and video ads that earn attention',
+              'Image and video ads made for the feed',
               'The landing page carries the same picture and offer',
             ],
           },
@@ -186,7 +186,7 @@ export const metaGoogleAds: ServicePage = {
       {
         question: 'Who owns the accounts, and how do we know it worked?',
         answer:
-          "The ad accounts, tags, and data stay yours; we work through Google's manager-account link and Meta's partner access, which you can remove at any time. Success is judged against the plan's goal, through tracking that ties spend to inquiries.",
+          "The ad accounts, tags, and data stay yours; we work through Google's manager-account link and Meta's partner access, which you can remove at any time. We compare spend with the inquiries we can trace to each campaign and check those against your goal.",
       },
     ],
   },
@@ -200,7 +200,7 @@ export const metaGoogleAds: ServicePage = {
     ],
     links: [
       { label: 'Need a landing page? See website packages and prices', href: '/pricing/' },
-      { label: 'Follow up every inquiry: GoHighLevel setup', href: '/services/gohighlevel/' },
+      { label: 'Set up inquiry follow-up in GoHighLevel', href: '/services/gohighlevel/' },
       {
         label: 'Ads for med spas, salons, and wellness',
         href: '/industries/med-spas-salons-wellness/',

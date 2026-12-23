@@ -1,24 +1,23 @@
 ---
 import { pricingFaqs, pricingHead, pricingPackages, websiteCare } from '@/data/pricing';
-import { site } from '@/data/site';
+import { organization, site, website } from '@/data/site';
 
 /**
  * JSON-LD for the pricing page, describing only what the page shows: the page itself, the
  * breadcrumb from the home page, the visible questions and answers as a `FAQPage`, and the prices
  * as offers. Website design and development is one `Service` with one `Offer` per package, each
  * at its visible one-time price; Website Care is a second `Service` whose offer is priced per
- * month. Facts about the studio come from `site`; no rating, review, area served, or result is
- * stated, and every figure here is taken from the same data the page renders.
+ * month. The studio and the site are the home page's own nodes, by `@id`; no rating, review, area
+ * served, or result is stated, and every figure here is taken from the same data the page renders.
  */
 const url = new URL(Astro.url.pathname, site.url).href;
-const organization = { '@type': 'Organization', name: site.name, url: site.url };
 
 const page = {
   '@type': 'WebPage',
   name: pricingHead.metaTitle,
   description: pricingHead.metaDescription,
   url,
-  isPartOf: { '@type': 'WebSite', name: site.name, url: site.url },
+  isPartOf: website,
   about: organization,
 };
 
@@ -32,6 +31,7 @@ const breadcrumb = {
 
 const faqPage = {
   '@type': 'FAQPage',
+  isPartOf: website,
   mainEntity: pricingFaqs.items.map((faq) => ({
     '@type': 'Question',
     name: faq.question,

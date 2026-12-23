@@ -101,7 +101,7 @@ export const goHighLevel: ServicePage = {
           {
             label: 'Act',
             title: 'Follow-up',
-            text: 'An acknowledgement goes out at once, and a task makes sure a person follows up in time.',
+            text: 'An acknowledgement goes out at once, and a task reminds your team to follow up.',
           },
           {
             label: 'Convert',

@@ -31,7 +31,7 @@ export const customWebsites: ServicePage = {
         },
         {
           title: 'Performance matters',
-          text: 'The fastest, lightest site possible, with nothing to maintain but the pages.',
+          text: 'You want light pages that load quickly, especially on a phone.',
         },
         {
           title: 'A specific user journey',
@@ -107,7 +107,7 @@ export const customWebsites: ServicePage = {
         kind: 'note',
         heading: 'What "custom" means here',
         paragraphs: [
-          'The design and code are made for your business, not configured from a theme. Text and images can still be edited through an agreed arrangement, and the best custom sites are often the simplest: a few well-planned pages that load instantly and lead to one clear action.',
+          'The design and code are made for your business, not configured from a theme. Text and images can still be edited through an agreed arrangement, and the best custom sites are often the simplest: a few well-planned pages that load quickly and lead to one clear action.',
         ],
       },
     ],
@@ -155,10 +155,10 @@ export const customWebsites: ServicePage = {
           'Yes. We keep what works, rewrite what does not, and set up redirects so existing links and search listings keep working.',
       },
       {
-        question: 'What does a custom site cost to run?',
+        question: 'What will I need to pay for after launch?',
         answer:
-          'A domain and hosting, with no platform licence to renew. Any support agreement you choose is the only other ongoing cost.',
-        link: { label: 'See website packages and prices', href: '/pricing/' },
+          'Budget for your domain and hosting. You can choose a compatible host or opt into Auralink Website Care, which includes hosting for supported sites. Any paid tools or subscriptions you use cost extra.',
+        link: { label: 'Check what Website Care covers', href: '/pricing/#website-care' },
       },
     ],
   },
@@ -171,6 +171,10 @@ export const customWebsites: ServicePage = {
       'Tools the site should connect to, such as booking or email',
     ],
     links: [
+      {
+        label: 'Explore PR Barber Studio’s live website in English and Spanish',
+        href: '/work/#pr-barber-studio',
+      },
       {
         label: 'Websites for construction and home services',
         href: '/industries/construction-home-services/',

@@ -297,7 +297,7 @@ test.describe('packages', () => {
   });
 });
 
-test('the packages name the city and link to the concepts; the table says what its SEO row covers', async ({
+test('the packages name the city and link to live sites and concepts; the table says what its SEO row covers', async ({
   page,
 }) => {
   await page.goto(ROUTE);
@@ -307,7 +307,7 @@ test('the packages name the city and link to the concepts; the table says what i
   await expect(
     packages.getByRole('link', { name: packagesSection.workLink.label }),
   ).toHaveAttribute('href', '/work/');
-  expect(packagesSection.workLink.label, 'the concepts are called concepts').toMatch(/concept/i);
+  expect(packagesSection.workLink.label).toMatch(/live websites.*concepts/i);
 
   const note = page.locator('#compare [data-comparison-note]');
   await expect(note).toHaveText(
@@ -378,13 +378,165 @@ test.describe('comparison table', () => {
           layout.header.bottom - 1,
         );
       }
-      // The package names stay in view under the navbar while the rows scroll past.
+      // The package names stay in view under the navbar while the rows scroll past (below).
       await expect(table.locator('thead')).toHaveCSS('position', 'sticky');
     } else {
       for (const cell of layout.cells) {
         expect(Math.abs(cell.top - layout.header.top), 'one line').toBeLessThanOrEqual(1);
       }
       await expect(table.locator('thead')).toHaveCSS('position', 'static');
+    }
+  });
+
+  test('an included feature is a check on a filled disc, one left out a cross in an empty ring, both readable on either column', async ({
+    page,
+  }) => {
+    await page.goto(ROUTE);
+    const cells = page.locator('#compare tbody').getByRole('cell');
+    const values = comparisonRows.flatMap((row) => row.values);
+    await expect(cells).toHaveCount(values.length);
+    const drawn = await cells.evaluateAll((elements) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      /** The colours laid over white in order, as the bytes that reach the screen. */
+      const over = (colours: string[]) => {
+        for (const colour of ['white', ...colours]) {
+          context.fillStyle = colour;
+          context.fillRect(0, 0, 1, 1);
+        }
+        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const luminance = (bytes: number[]) => {
+        const [r, g, b] = bytes
+          .map((byte) => byte / 255)
+          .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a: number[], b: number[]) => {
+        const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return (light + 0.05) / (dark + 0.05);
+      };
+      return elements.map((cell) => {
+        const mark = cell.querySelector('[aria-hidden="true"]');
+        if (!mark) return { text: cell.textContent!.trim(), mark: null };
+        const style = getComputedStyle(mark);
+        const ground = [getComputedStyle(cell).backgroundColor, style.backgroundColor];
+        return {
+          text: cell.querySelector('.sr-only')?.textContent?.trim(),
+          mark: {
+            icon: !!mark.querySelector('svg'),
+            glyph: mark.textContent!.trim(),
+            ring: style.borderTopWidth,
+            size: [mark.getBoundingClientRect().width, mark.getBoundingClientRect().height],
+            // Whether the mark's own fill changes what the column paints.
+            filled: contrast(over(ground), over(ground.slice(0, 1))) > 1.01,
+            contrast: contrast(over([...ground, style.color]), over(ground)),
+          },
+        };
+      });
+    });
+    for (const [index, value] of values.entries()) {
+      const at = `${comparisonRows[Math.floor(index / 3)].feature}, ${pricingPackages[index % 3].name}`;
+      const { text, mark } = drawn[index];
+      if (typeof value === 'string') {
+        expect(drawn[index], at).toEqual({ text: value, mark: null });
+        continue;
+      }
+      expect(text, `${at}: the words a screen reader gets`).toBe(
+        value ? 'Included' : 'Not included',
+      );
+      expect(mark, at).toMatchObject(
+        value
+          ? { icon: true, glyph: '', filled: true, size: [24, 24] }
+          : { icon: false, glyph: '×', filled: false, ring: '2px', size: [24, 24] },
+      );
+      expect(mark!.contrast, `${at}: the mark's contrast`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  /**
+   * The gap under the navbar (Sprint 2, 2026-12-23). The headings used to stick at the bar's full
+   * 5rem, so once it had shrunk to 4rem a 16px strip of rows scrolled past above them.
+   */
+  test.describe('its headings stick to the edge of the navbar', () => {
+    /** The three `@supports` blocks for the scroll timeline: the bar, its logo, and the offset. */
+    const TIMELINE = /@supports \(animation-timeline: ?scroll\(\)\)/g;
+
+    /** The bar and the headings once each stands still, with a given row scrolled under them. */
+    const pinned = async (page: Page, row: number) => {
+      const table = page.locator('#compare table');
+      await table
+        .locator('tbody tr')
+        .nth(row)
+        .evaluate((element) => {
+          const { top } = element.getBoundingClientRect();
+          window.scrollTo({ top: top + window.scrollY - 100, behavior: 'instant' });
+        });
+      return table.evaluate(async (element) => {
+        const head = element.querySelector('thead')!;
+        const header = document.querySelector('header')!;
+        const read = () => ({
+          gap: head.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+          bar: header.getBoundingClientRect().height,
+          // Under the table's own top edge, so held there by `sticky` and not by the flow.
+          stuck: head.getBoundingClientRect().top - element.getBoundingClientRect().top > 1,
+        });
+        // The bar's height follows the scroll offset, and scroll anchoring may then move the page.
+        let last = '';
+        for (let frame = 0, agreeing = 0; frame < 60 && agreeing < 3; frame += 1) {
+          await new Promise(requestAnimationFrame);
+          const now = JSON.stringify([window.scrollY, read()]);
+          agreeing = now === last ? agreeing + 1 : 0;
+          last = now;
+        }
+        return read();
+      });
+    };
+
+    for (const { name, motion, fallback } of [
+      { name: 'when the bar shrinks', motion: 'no-preference', fallback: false },
+      { name: 'under reduced motion', motion: 'reduce', fallback: false },
+      { name: 'without scroll-driven animations', motion: 'no-preference', fallback: true },
+    ] as const) {
+      test(`${name}, on phones`, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        if (fallback) {
+          // The page as a browser that has no scroll timelines reads it: the conditions fail.
+          await page.route(`**${ROUTE}`, async (route) => {
+            const response = await route.fetch();
+            const html = await response.text();
+            expect(html.match(TIMELINE), 'the bar, its logo, and the offset').toHaveLength(3);
+            await route.fulfill({
+              response,
+              body: html.replace(TIMELINE, '@supports (animation-timeline: none-such())'),
+            });
+          });
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(ROUTE);
+        await page.evaluate(() => document.fonts.ready);
+        const shrinks =
+          motion === 'no-preference' &&
+          !fallback &&
+          (await page.evaluate(() =>
+            CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)'),
+          ));
+        for (const width of [360, 390, 767]) {
+          await page.setViewportSize({ width, height: 844 });
+          for (const row of [1, 6, 10]) {
+            const at = `${width}px, row ${row + 1}`;
+            const { gap, bar, stuck } = await pinned(page, row);
+            expect(stuck, `${at}: the headings are pinned`).toBe(true);
+            expect(bar, `${at}: the bar's height`).toBeCloseTo(shrinks ? 64 : 80, 0);
+            expect(Math.abs(gap), `${at}: no gap and no overlap (${gap}px)`).toBeLessThanOrEqual(1);
+          }
+        }
+        // From md the table is an ordinary one and its headings scroll away with it.
+        await page.setViewportSize({ width: MD, height: 844 });
+        await expect(page.locator('#compare thead')).toHaveCSS('position', 'static');
+      });
     }
   });
 });
@@ -612,6 +764,7 @@ test.describe('questions', () => {
     await expect(items.locator('summary h3')).toHaveText(
       pricingFaqs.items.map((item) => item.question),
     );
+    await expect(items.locator('p')).toHaveText(pricingFaqs.items.map((item) => item.answer));
     const first = items.first();
     const summary = first.locator('summary');
     await expect(first).toHaveJSProperty('open', false);
@@ -674,16 +827,23 @@ test.describe('questions', () => {
       `${site.url}${ROUTE}`,
     ]);
 
+    type Offer = { price: number; priceCurrency: string; seller: { '@id': string } };
     const services = nodes.filter((node) => node['@type'] === 'Service') as {
       name: string;
-      provider: { name: string };
-      offers: { price: number; priceCurrency: string }[] | { price: number; priceCurrency: string };
+      provider: { name: string; '@id': string };
+      offers: Offer | Offer[];
     }[];
     expect(services.map((service) => service.name)).toEqual([
       'Website design and development',
       websiteCare.plan.name,
     ]);
-    for (const service of services) expect(service.provider.name).toBe(site.name);
+    // The studio does the work and sells it, by the home page's id for it (Sprint 2, 2026-12-23).
+    for (const { provider, offers } of services) {
+      expect(provider.name).toBe(site.name);
+      for (const party of [provider, ...[offers].flat().map((offer) => offer.seller)]) {
+        expect(party['@id']).toBe(`${site.url}/#organization`);
+      }
+    }
     const [websites, care] = services;
     expect(
       (websites.offers as { price: number }[]).map((offer) => offer.price),

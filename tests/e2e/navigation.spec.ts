@@ -351,6 +351,97 @@ test.describe('navbar below the desktop breakpoint', () => {
   });
 });
 
+/**
+ * On the contact page the menu's "Book a free call" leads to a place on the same page (S2-1). The
+ * tab changed behind the open menu, which stayed on top of it. The menu now closes and focus goes
+ * to the tab (src/lib/contact-tabs.ts); closed any other way it still returns to the menu button.
+ */
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+]) {
+  test.describe(`the menu on the contact page at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    const bookTab = (page: Page) => page.getByRole('tab', { name: primaryCta.label });
+    const menuCta = (page: Page) =>
+      menuDialog(page).getByRole('link', { name: primaryCta.label, exact: true });
+
+    test.beforeEach(({ page }) => page.route(/calendly\.com/, (route) => route.abort()));
+
+    async function expectBookingTabReached(page: Page) {
+      await expect(menuDialog(page)).toBeHidden();
+      await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+      await expect(page.locator('#book-call-panel')).toBeVisible();
+      await expect(bookTab(page)).toBeFocused();
+      await expect(bookTab(page)).toBeInViewport({ ratio: 1 });
+      await expect(page).toHaveURL(/#book-call$/);
+    }
+
+    for (const from of [contactRoutes.sendMessage, contactRoutes.page]) {
+      test(`from ${from}, "Book a free call" closes it and leads to the booking tab`, async ({
+        page,
+        hasTouch,
+      }) => {
+        await page.goto(from);
+        const press = (control: Locator) => (hasTouch ? control.tap() : control.click());
+        await press(menuButton(page));
+        await press(menuCta(page));
+        await expectBookingTabReached(page);
+        await expect(bookTab(page), 'no ring after a pointer').toHaveCSS('outline-style', 'none');
+
+        // Followed once, the menu still gives focus back when it is only closed.
+        await press(menuButton(page));
+        await expect(menuDialog(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(menuDialog(page)).toBeHidden();
+        await expect(menuButton(page)).toBeFocused();
+
+        await press(menuButton(page));
+        await press(menuDialog(page).getByRole('button', { name: 'Close menu' }));
+        await expect(menuDialog(page)).toBeHidden();
+        await expect(menuButton(page)).toBeFocused();
+
+        // On a phone the panel covers the scrim; from sm the left edge of the viewport is scrim.
+        if (viewport.width < 640) return;
+        await press(menuButton(page));
+        await expect(menuDialog(page)).toBeVisible();
+        await page.mouse.click(40, 512);
+        await expect(menuDialog(page)).toBeHidden();
+        await expect(menuButton(page)).toBeFocused();
+      });
+    }
+
+    test('from the keyboard: Tab goes through the menu in order, Enter reaches the tab', async ({
+      page,
+      browserName,
+    }) => {
+      // WebKit mirrors Safari: plain Tab skips links; Option+Tab (Alt+Tab) reaches them.
+      const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+      await page.goto(contactRoutes.sendMessage);
+      await menuButton(page).focus();
+      await page.keyboard.press('Enter');
+      const dialog = menuDialog(page);
+      await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
+      for (const label of labels) {
+        await page.keyboard.press(tab);
+        await expect(dialog.getByRole('link', { name: label, exact: true })).toBeFocused();
+      }
+      await page.keyboard.press(tab);
+      await expect(menuCta(page)).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expectBookingTabReached(page);
+      // Check the rendered outline. Firefox sometimes drops :focus-visible as a dialog closes.
+      await expect(bookTab(page)).toHaveCSS('outline-style', 'solid');
+      await expect(bookTab(page)).toHaveCSS('outline-width', '2px');
+      await expect(bookTab(page)).toHaveCSS('outline-offset', '2px');
+      await page.keyboard.press(tab);
+      await expect(page.locator('#book-call-panel')).toBeFocused();
+      await expect(bookTab(page)).toHaveCSS('outline-style', 'none');
+    });
+  });
+}
+
 test.describe('navbar with reduced motion', () => {
   test.use({ reducedMotion: 'reduce', viewport: { width: 1280, height: 720 } });
 

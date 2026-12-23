@@ -1,15 +1,15 @@
 ---
 import type { Faq } from '@/data/detail-pages';
-import { site } from '@/data/site';
+import { organization, site, website } from '@/data/site';
 
 /**
  * JSON-LD for an industry or service detail page, describing only what the page shows: the page
- * itself (a `Service` with the studio as provider, or a `WebPage` for an industry, whose
- * `audience` is that kind of business), the breadcrumb from the home page through the hub, and
- * the four visible questions and answers as a `FAQPage`. Facts about the studio come from
- * `site`; no rating, review, price, area served, or result is stated. The studio is referred to by
- * the `@id` the home page's Organization carries (HomePageSchema.astro), with its name and address
- * repeated, so both pages describe one entity (audit item F16, 2026-12-05).
+ * itself (a `Service` with the studio as provider and the page it is the subject of, or a `WebPage`
+ * for an industry, whose `audience` is that kind of business), the breadcrumb from the home page
+ * through the hub, and the four visible questions and answers as a `FAQPage`. No rating, review,
+ * price, area served, or result is stated. The studio and the site are the home page's own nodes,
+ * by the same `@id` (`organization` and `website` in src/data/site.ts), so every page describes one
+ * entity (audit item F16, 2026-12-05; the site and the questions too since Sprint 2, 2026-12-23).
  */
 interface Props {
   kind: 'service' | 'industry';
@@ -23,12 +23,6 @@ interface Props {
 
 const { kind, name, description, hub, faqs } = Astro.props;
 const url = new URL(Astro.url.pathname, site.url).href;
-const organization = {
-  '@type': 'Organization',
-  '@id': `${site.url}/#organization`,
-  name: site.name,
-  url: `${site.url}/`,
-};
 
 const subject =
   kind === 'service'
@@ -39,13 +33,14 @@ const subject =
         description,
         url,
         provider: organization,
+        mainEntityOfPage: { '@type': 'WebPage', name, url, isPartOf: website },
       }
     : {
         '@type': 'WebPage',
         name,
         description,
         url,
-        isPartOf: { '@type': 'WebSite', name: site.name, url: site.url },
+        isPartOf: website,
         about: organization,
         audience: { '@type': 'BusinessAudience', name },
       };
@@ -61,6 +56,7 @@ const breadcrumb = {
 
 const faqPage = {
   '@type': 'FAQPage',
+  isPartOf: website,
   mainEntity: faqs.map((faq) => ({
     '@type': 'Question',
     name: faq.question,

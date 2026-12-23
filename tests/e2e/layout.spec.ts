@@ -30,7 +30,7 @@ test.use({ reducedMotion: 'reduce' });
 
 test('every built page lays out cleanly at representative widths', async ({ page }) => {
   mkdirSync(SCREENSHOT_DIR, { recursive: true });
-  const routes = builtRoutes();
+  const routes = [...builtRoutes(), '/this-route-does-not-exist/'];
   // One test walks every page at every width and writes a full-page screenshot each time, so its
   // time grows with the site: 6 seconds per page and width (the home page's longest step takes 3).
   test.setTimeout(routes.length * VIEWPORTS.length * 6_000);

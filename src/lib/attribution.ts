@@ -17,8 +17,7 @@
  * the tags are read from the mended address.
  *
  * Two readers: the inquiry form's hidden fields (src/lib/inquiry-form.ts) and the Calendly
- * scheduler's address and fallback link (src/lib/booking-embed.ts), which take the `utm_*` tags
- * only, since Calendly records those five and no others.
+ * scheduler and fallback link (src/lib/booking-embed.ts), which take the five `utm_*` tags only.
  */
 
 /** The address's campaign tags this site keeps, in the order the form declares them. */
@@ -39,13 +38,18 @@ const KEY = 'auralink:attribution';
 /** Calendly drops a UTM value longer than this; the same cap keeps the form's fields tidy. */
 const MAX_LENGTH = 255;
 
+/** Drop a cut-off surrogate pair so Calendly can encode even a tag ending in an emoji. */
+function capped(value: string): string {
+  return value.slice(0, MAX_LENGTH).replace(/[\uD800-\uDBFF]$/, '');
+}
+
 /** What this page's own address says: its tags, and its path as the landing page. */
 function fromAddress(): Attribution {
   const params = new URLSearchParams(location.search);
   const record: Attribution = { landing_page: location.pathname };
   for (const name of ATTRIBUTION_PARAMS) {
     const value = params.get(name)?.trim();
-    if (value) record[name] = value.slice(0, MAX_LENGTH);
+    if (value) record[name] = capped(value);
   }
   return record;
 }
@@ -59,7 +63,7 @@ function read(): Attribution | undefined {
     const record: Attribution = {};
     for (const [name, value] of Object.entries(parsed)) {
       if (typeof value === 'string' && value) {
-        record[name as AttributionField] = value.slice(0, MAX_LENGTH);
+        record[name as AttributionField] = capped(value);
       }
     }
     return record;

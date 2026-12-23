@@ -7,7 +7,7 @@ export const emailAutomation: ServicePage = {
   title: 'Turn first-time visitors into customers who stay.',
   highlight: 'customers who stay.',
   description:
-    'Email design and lifecycle automation: welcome, post-purchase, retention, and reactivation journeys with useful timing, sensible segmentation, and emails that render well everywhere.',
+    'Email design and lifecycle automation: welcome, post-purchase, retention, and reactivation journeys with useful timing, sensible segmentation, and templates tested in major email apps.',
   metaTitle: 'Email Design & Lifecycle Automation',
   metaDescription:
     'Lifecycle email marketing and automation: journey planning, triggers and audiences, responsive templates, platform setup, testing, and agreed reporting.',
@@ -16,7 +16,7 @@ export const emailAutomation: ServicePage = {
     heading: 'For businesses whose customers come back, or should.',
     lead: 'Lifecycle email sends the right message when it is useful: a welcome at signup, help after a purchase, a reminder before a renewal, a nudge when a customer goes quiet. Auralink Studio, based in Houston, Texas, plans the journeys and builds the emails, in the platform you already use or one we help you pick.',
     paragraphs: [
-      'The work covers both email design and development, so every message looks right in every inbox, and automation, so messages go out on time without someone pressing send.',
+      'We design and code the emails, test them on phones and in major email apps, and set up the rules that control when each message goes out.',
     ],
     aside: {
       heading: 'When it fits',

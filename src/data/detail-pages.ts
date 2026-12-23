@@ -118,7 +118,7 @@ export interface PathItem {
   readonly label?: string;
   readonly title: string;
   readonly text: string;
-  /** The one action the page offers on this path. */
+  /** The one action a client's page could offer on this path: a quoted example, not a link. */
   readonly action?: string;
   readonly icon?: IconName;
 }
@@ -220,8 +220,7 @@ export interface Invitation {
   readonly bring: readonly string[];
   /**
    * Up to four pages worth reading before getting in touch: pricing, a related service, an
-   * industry page, a concept on /work/ (audit item S1-2 §0 M2, 2026-12-05). Shown as text links
-   * under the heading; a link to /work/ says "concept" or "our own website" in its label.
+   * industry page or a project on /work/. A project link should name its status.
    */
   readonly links?: readonly { readonly label: string; readonly href: string }[];
 }
@@ -259,6 +258,11 @@ export interface IndustryPage extends PageHead {
   readonly slug: string;
   /** The name in `industries` (src/data/site.ts), which links here. */
   readonly name: string;
+  /**
+   * The hero's quiet second link, only where "See website prices" would mislead: the packages leave
+   * online stores out, so the retail page leads to the Shopify service (Sprint 2, 2026-12-23).
+   */
+  readonly heroLink?: Required<NavItem>;
   readonly introduction: Introduction;
   readonly challenges: Challenges;
   readonly services: RelatedServices;

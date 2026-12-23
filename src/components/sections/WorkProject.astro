@@ -24,18 +24,16 @@ import { ownSiteCta, servicesHeadingOf, statusOf, type WorkProject } from '@/dat
  * order of the markup (the grid places the three blocks from lg). Across the panel's foot, behind
  * a hairline, the three things a visitor can see on the site, each with a Lucide icon on a
  * frosted tile. The copy is the project's number (decorative, in `primary`, as the dark bands'
- * numbers), how it is built and its status (a concept, since none of the three businesses is a
- * client, the owner said on 2026-11-26, or our own website), the name as the section's h2, the
+ * numbers), platform and status, the name as the section's h2, the
  * kind of business and where it is, the lead paragraph, and the button: the secondary's white
  * mirror (`inverse`, with the navbar's light focus ring), which opens the site in a new tab;
  * visually hidden words complete its name with the project and the new tab. The studio's own
- * website (`ownSite`, 2026-11-26) ends instead with a line and the same button inviting a call,
+ * website (`studio`, 2026-11-26) ends instead with a line and the same button inviting a call,
  * in the same tab.
  *
  * The story: three columns under the panel from lg, each opened by a hairline and an h3 that every
  * project shares: the challenge, the solution (a paragraph, or the choices as a list with the
- * invitation's check marks), and the services, each a link to its page, under "What we'd manage"
- * on a concept and "What we manage" on our own website (`servicesHeadingOf`). No client result,
+ * invitation's check marks), and links to related services. No client result,
  * figure, or testimonial is stated anywhere. Nothing here moves on load, and no colour fades.
  */
 interface Props {
@@ -59,6 +57,7 @@ const copy = flipped ? 'lg:col-start-8' : 'lg:col-start-1';
 
 <DetailSection id={id} labelledBy={titleId}>
   <div
+    id={project.previousId}
     data-work-panel
     class="process-lines rounded-2xl bg-neutral/90 p-6 text-neutral-content sm:p-8 lg:p-12"
   >
@@ -123,7 +122,7 @@ const copy = flipped ? 'lg:col-start-8' : 'lg:col-start-1';
          * navbar's light ring on keyboard focus.
          */}
         <div class="mt-8">
-          {project.ownSite ? (
+          {project.kind === 'studio' ? (
             <>
               <p class="text-lg leading-snug font-bold text-pretty">{ownSiteCta.lead}</p>
               <Button

@@ -1,12 +1,12 @@
 ---
 import BrowserFrame from '@/components/ui/BrowserFrame.astro';
 import Icon from '@/components/ui/Icon.astro';
-import { projectStatus, type WorkProject } from '@/data/work';
+import { statusOf, type WorkProject } from '@/data/work';
 
 /**
  * One project as a card in the home page's selected work section (FeaturedWork.astro, the
  * owner's requests of 2026-11-21): the site's homepage in a browser window across the top, then
- * one row, with how it is built and that it is a concept over the name at the left and the
+ * one row, with the platform and project status over the name at the left and the
  * arrow box at the right. The owner asked for the cards to be much shorter than the first cut,
  * which carried a sentence and a "View project" label under the name: both went, so the card is
  * the screenshot and one row. The whole card is one link to the project's section on the work
@@ -66,7 +66,7 @@ const focus =
       <p class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-bold tracking-[0.16em] text-base-content/70 uppercase">
         <span>{project.platform}</span>
         <span class="rounded-full border border-base-content/20 px-2.5 py-0.5 tracking-[0.12em]">
-          {projectStatus}
+          {statusOf(project)}
         </span>
       </p>
       <h3 class="mt-2 text-xl leading-tight font-bold tracking-tight text-balance text-base-content sm:text-2xl">

@@ -14,7 +14,7 @@ export const manufacturingIndustrial: IndustryPage = {
   introduction: {
     eyebrow: 'Who this is for',
     heading: 'Built for buyers who read the specification before they call.',
-    lead: 'An engineer checking tolerances, a buyer comparing suppliers, and an operations lead asking about lead times need different information. Buried in a brochure PDF, it sends them elsewhere.',
+    lead: "An engineer checking tolerances, a buyer comparing suppliers, and an operations lead asking about lead times need different information. Buried in a brochure PDF, it's hard for any of them to find.",
     paragraphs: [
       'We organize capabilities, applications, and approved specifications so each role finds what it needs, with downloads search engines can read too.',
     ],
@@ -166,7 +166,7 @@ export const manufacturingIndustrial: IndustryPage = {
       },
       {
         title: 'Launch and refine',
-        text: 'Live with inquiry tracking; we review which capabilities draw inquiries.',
+        text: 'If tracking is part of your project, we review which capability pages lead to recorded inquiries.',
       },
     ],
   },

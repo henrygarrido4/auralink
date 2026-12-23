@@ -14,10 +14,10 @@ export const constructionHomeServices: IndustryPage = {
   moduleFirst: true,
   introduction: {
     eyebrow: 'Who this is for',
-    heading: 'Built for the trades, where the first call decides the job.',
-    lead: 'A homeowner with a problem decides in a minute whether to call you. The site has to show you do the work, cover their area, and how to reach you.',
+    heading: 'Answer what homeowners ask before they call.',
+    lead: 'Before asking for an estimate, a homeowner needs to know whether you handle the job, cover their area, and take requests by phone or online.',
     paragraphs: [
-      'It also serves a burst pipe, a kitchen remodel, and a fortnightly lawn cut without mixing them up.',
+      'Someone with a burst pipe may need a phone number right away. Someone planning a kitchen remodel may want to see past work first.',
     ],
     aside: {
       heading: 'Who this page is for',
@@ -67,7 +67,7 @@ export const constructionHomeServices: IndustryPage = {
       {
         card: 'local-seo',
         relevance:
-          'A complete Google Business Profile and pages for each service and area, so nearby homeowners can see you do the job.',
+          'A complete Google Business Profile, service pages, and location pages where they help, so nearby homeowners can see you do the job.',
       },
       {
         card: 'meta-google-ads',
@@ -174,7 +174,7 @@ export const constructionHomeServices: IndustryPage = {
       },
       {
         title: 'Launch and refine',
-        text: 'Live with call and form tracking; we review which pages bring inquiries.',
+        text: 'If tracking is part of your project, compare phone link clicks and form submissions with the jobs your team books.',
       },
     ],
   },
@@ -183,14 +183,16 @@ export const constructionHomeServices: IndustryPage = {
     intro: 'What owners ask before a project.',
     items: [
       {
-        question: 'How do you handle service areas?',
+        question: 'How do I show homeowners which areas I cover?',
         answer:
-          'In plain text, with pages for the towns that matter most where local search is in scope.',
+          'List the areas you cover near the quote form. If you travel farther for some jobs than others, explain that next to each service. Keep those details consistent with your Google Business Profile.',
+        link: { label: 'How local SEO works for service businesses', href: '/services/local-seo/' },
       },
       {
-        question: 'We do several trades. Does each need its own page?',
+        question: 'Do I need a separate page for each trade?',
         answer:
-          'Each service you want more of should: homeowners search for the problem, not the company.',
+          'Give a trade its own page when you want more of that work, because homeowners often search for the job they need done. Starter is one page, which suits a short service list. Business allows up to five pages. Growth includes individual service pages and up to ten pages in total.',
+        link: { label: 'Compare pages and features by package', href: '/pricing/#compare' },
       },
       {
         question: 'Can you improve our existing site instead of rebuilding?',

@@ -79,9 +79,9 @@ export const foodHospitality: IndustryPage = {
         relevance: 'For a single restaurant or café with a stable menu: a fast, simple site.',
       },
       {
-        card: 'seo',
+        card: 'local-seo',
         relevance:
-          'Location and cuisine pages matched to how guests search, with consistent hours and address.',
+          'Keep the menu, hours, and photos on your Google Business Profile in sync with your website.',
       },
       {
         card: 'email-automation',
@@ -94,7 +94,7 @@ export const foodHospitality: IndustryPage = {
     eyebrow: 'Three actions',
     heading: 'Visit, order, or plan an event: each gets its own path',
     intro:
-      'Every page offers the actions you support, in the same order, so a guest never hunts for the button.',
+      'Each page puts the options you offer, such as reservations and online ordering, in the same order.',
     blocks: [
       {
         kind: 'paths',

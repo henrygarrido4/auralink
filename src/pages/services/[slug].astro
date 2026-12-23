@@ -16,12 +16,12 @@ import { servicePages } from '@/data/service-pages';
 /**
  * One page per service card (src/data/service-pages/, the owner's brief of 2026-11-20): the shared
  * dark hero with the trail Home / Services / this service, the card's icon, and its title as the
- * eyebrow; who the service helps and when it fits; what the client receives; the service's own
- * module; the four-step process; four questions; the page's invitation; then the shared contact
- * banner. Service pages explain the work and its scope; the industry pages explain the business
- * context. The logo's mark lies across the edge between the dark process band and the questions
- * (`mark`, SectionMark.astro), half on each, as on the Eyler Creative page the owner gave as the
- * reference (2026-11-20).
+ * eyebrow (below xl the trail's last step is that label); who the service helps and when it fits;
+ * what the client receives; the service's own module; the four-step process; four questions; the
+ * page's invitation; then the shared contact banner. Service pages explain the work and its scope;
+ * the industry pages explain the business context. The logo's mark lies across the edge between the
+ * dark process band and the questions (`mark`, SectionMark.astro), half on each, as on the Eyler
+ * Creative page the owner gave as the reference (2026-11-20).
  */
 export function getStaticPaths() {
   return servicePages.map((page) => ({ params: { slug: page.slug }, props: { page } }));

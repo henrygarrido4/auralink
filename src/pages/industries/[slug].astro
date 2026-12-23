@@ -16,14 +16,15 @@ import { bookingTrustLine, heroBooking, heroSecondary, industries } from '@/data
 /**
  * One page per kind of business in `industries` (src/data/industry-pages/, the owner's brief of
  * 2026-11-20): the shared dark hero with the trail Home / Industries / this industry, the
- * industry's directory icon, and its name as the eyebrow; who the page is for; three challenges
- * with the studio's responses; the services that fit and why; the industry's own module (before
- * the services where the page says so); a brief process where it helps; four questions; the
- * page's invitation; then the shared contact banner. Industry pages explain the business context;
- * the service pages explain the work and its scope. Every example describes prospective work and
- * needs: no client, result, or figure. The logo's mark lies across the edge between the dark
- * challenges band and the section after it (`mark`, SectionMark.astro), half on each, as on the
- * Eyler Creative page the owner gave as the reference (2026-11-20).
+ * industry's directory icon, and its name as the eyebrow (below xl the trail's last step is that
+ * label); who the page is for; three challenges with the studio's responses; the services that fit
+ * and why; the industry's own module (before the services where the page says so); a brief process
+ * where it helps; four questions; the page's invitation; then the shared contact banner. Industry
+ * pages explain the business context; the service pages explain the work and its scope. Every
+ * example describes prospective work and needs: no client, result, or figure. The logo's mark lies
+ * across the edge between the dark challenges band and the section after it (`mark`,
+ * SectionMark.astro), half on each, as on the Eyler Creative page the owner gave as the reference
+ * (2026-11-20).
  */
 export function getStaticPaths() {
   return industryPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
@@ -56,7 +57,7 @@ const industry = industries.find((entry) => entry.name === page.name)!;
     <HeroActions
       slot="actions"
       primary={heroBooking}
-      secondary={heroSecondary.prices}
+      secondary={page.heroLink ?? heroSecondary.prices}
       trust={bookingTrustLine.site}
     />
   </PageIntro>

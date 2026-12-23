@@ -24,8 +24,10 @@ import { builtRoutes } from './routes';
  * page's name in navigation (the owner's request, 2026-11-20; the pricing page's is the brief's
  * own words), the page's h1 in white with its
  * highlighted words in primary, a primary rule, the description in the band's light text, and,
- * on the pricing page, a short note under it. The logo's mark (src/assets/aura-hero.svg, the
- * owner's file) rests on the band's bottom edge at the right, centred on a glow and three rings
+ * on the pricing page, a short note under it. Below xl a detail page's icon and eyebrow are hidden
+ * and the trail's last step, in primary, is the label instead, so that "Book a free call" is wholly
+ * on the first screen of all 25 (Sprint 2, 2026-12-23). The logo's mark (src/assets/aura-hero.svg,
+ * the owner's file) rests on the band's bottom edge at the right, centred on a glow and three rings
  * which that edge cuts in half, with three pixels on the outer ring. It is beside the copy from
  * lg and under it below lg, never behind text, and all of it is decorative. On load the glow
  * fades in, the rings open, the mark rises, and the pixels pop in, once, within 2.5s. The copy
@@ -45,7 +47,7 @@ interface HeroCopy {
   eyebrow: string;
   /** A short note under the description, on the pricing page only. */
   note?: string;
-  /** The page's icon file in src/assets/icons/, on the detail pages only. */
+  /** The page's icon file in src/assets/icons/, on the detail pages only, shown from xl. */
   icon?: string;
   /** Home, the hub, then the page, on the detail pages only. */
   crumbs?: Crumb[];
@@ -154,7 +156,9 @@ const TITLES: Record<string, HeroCopy> = {
           crumbs: [HOME, { label: 'Industries', href: '/industries/' }, { label: page.name }],
           actions: {
             tags: DETAIL_ACTIONS,
-            secondary: heroSecondary.prices,
+            // The packages leave online stores out, so the retail page alone leads elsewhere.
+            secondary:
+              page.slug === 'retail-consumer-brands' ? heroSecondary.shopify : heroSecondary.prices,
             trust: bookingTrustLine.site,
           },
         },
@@ -178,6 +182,11 @@ const WIDTHS = [320, 360, 390, 768, 1023, 1024, 1440, 1920];
 const LG = 1024;
 /** Tailwind's sm breakpoint: below it the compact hero hides its art. */
 const SM = 640;
+/** Tailwind's xl, from which a detail page shows its icon and eyebrow under the trail. */
+const XL = 1280;
+
+/** The nine service and sixteen industry pages. */
+const DETAIL_ROUTES = Object.keys(TITLES).filter((route) => TITLES[route].crumbs);
 
 /** What the art arrives with. The first three are the home orbit's keyframes. */
 const ARRIVAL = [
@@ -332,6 +341,7 @@ test('every page except the home page opens with the dark hero, straight under t
             getComputedStyle(rule).backgroundColor,
             icon ? getComputedStyle(icon).color : 'transparent',
           ],
+          eyebrowShown: eyebrow.getClientRects().length > 0,
           trail: trail && {
             label: trail.getAttribute('aria-label'),
             steps: Array.from(trail.querySelectorAll('li'), (item) => {
@@ -342,8 +352,11 @@ test('every page except the home page opens with the dark hero, straight under t
                 href: link?.getAttribute('href') ?? undefined,
                 current: !!current && !link,
                 separator: item.querySelector('[aria-hidden="true"]')?.textContent?.trim(),
-                // A comfortable target: the link's own box, at least 44px tall.
-                tall: !link || link.getBoundingClientRect().height >= 44,
+                // A comfortable target: the link's own box, at least 44px each way.
+                target:
+                  !link ||
+                  (link.getBoundingClientRect().height >= 44 &&
+                    link.getBoundingClientRect().width >= 44),
               };
             }),
           },
@@ -375,6 +388,10 @@ test('every page except the home page opens with the dark hero, straight under t
       ]);
       expect(look.eyebrow, "the page's name as the eyebrow").toBe(expected.eyebrow);
       expect(look.eyebrowCase).toBe('uppercase');
+      const wide = page.viewportSize()!.width >= XL;
+      expect(look.eyebrowShown, 'below xl the trail names a detail page instead').toBe(
+        wide || !expected.crumbs,
+      );
       expect(look.described, 'the description is there').toBe(true);
       expect(look.note, 'the note under the description, only where the page has one').toBe(
         expected.note,
@@ -388,7 +405,7 @@ test('every page except the home page opens with the dark hero, straight under t
             href: crumb.href,
             current: !crumb.href,
             separator: index < expected.crumbs!.length - 1 ? '/' : undefined,
-            tall: true,
+            target: true,
           })),
         );
         await expect(
@@ -398,8 +415,8 @@ test('every page except the home page opens with the dark hero, straight under t
         expect(look.trail, 'no trail on a top-level page').toBeNull();
       }
       if (expected.icon) {
-        // 32px below sm, so a phone reaches the call to action sooner (S1-3); 40px from sm.
-        const side = page.viewportSize()!.width < SM ? 32 : 40;
+        // Hidden below xl, so the call to action reaches the first screen; 40px from xl.
+        const side = wide ? 40 : 0;
         expect(look.icon, `the ${expected.icon} icon, decorative, ${side}px, stroke 1.5`).toEqual({
           hidden: 'true',
           focusable: 'false',
@@ -457,6 +474,120 @@ test('the service, industry, and pricing heroes offer a call, a quiet second lin
         await expect(page.locator(actions!.secondary.href)).toHaveCount(1);
       }
     });
+  }
+});
+
+/**
+ * The first screen of all 25 detail pages (Sprint 2, 2026-12-23; the design spec's §1). Before it,
+ * the button was cut off or below the fold on 4 of them at 390x844, 24 at 360x740, and all 25 at
+ * 1024x768. Every page is measured, and a failure lists each page that misses, because the room
+ * left depends on how each title and description wraps. A phone keeps 16px to spare.
+ */
+for (const { width, height, spare } of [
+  { width: 360, height: 740, spare: 16 },
+  { width: 390, height: 844, spare: 16 },
+  { width: 1024, height: 768, spare: 0 },
+]) {
+  test(`at ${width}x${height} every detail page shows the whole booking button before any scroll`, async ({
+    page,
+  }) => {
+    expect(DETAIL_ROUTES, 'nine services and sixteen industries').toHaveLength(25);
+    test.setTimeout(DETAIL_ROUTES.length * 2_000);
+    await page.setViewportSize({ width, height });
+    const missed: string[] = [];
+    for (const route of DETAIL_ROUTES) {
+      await page.goto(route);
+      const call = hero(page).getByRole('link', { name: 'Book a free call', exact: true });
+      await expect(call, `${route}: the booking tab`).toHaveAttribute(
+        'href',
+        contactRoutes.bookCall,
+      );
+      const { rect, bar, scrolled, onTop, small } = await call.evaluate(async (link) => {
+        await document.fonts.ready;
+        const { left, top, right, bottom } = link.getBoundingClientRect();
+        const section = link.closest('section')!;
+        return {
+          rect: { left, top, right, bottom },
+          bar: document.querySelector('header')!.getBoundingClientRect().bottom,
+          scrolled: window.scrollY,
+          // What a tap on its centre lands on.
+          onTop: link.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)),
+          // The trail's two links, the button, and the link beside it: 44px each way.
+          small: Array.from(section.querySelectorAll('nav a, [data-hero-actions] a'))
+            .filter((target) => {
+              const box = target.getBoundingClientRect();
+              return box.width < 44 || box.height < 44;
+            })
+            .map((target) => target.textContent?.trim()),
+        };
+      });
+      expect(scrolled, `${route}: at the top of the page`).toBe(0);
+      expect(small, `${route}: links under 44px`).toEqual([]);
+      const whole =
+        rect.top >= bar && rect.left >= 0 && rect.right <= width && rect.bottom <= height - spare;
+      if (!whole || !onTop) {
+        missed.push(`${route} ends at ${Math.round(rect.bottom)} of ${height}`);
+      }
+    }
+    expect(missed, 'pages without the whole button on the first screen').toEqual([]);
+  });
+}
+
+/**
+ * The two arrangements of a detail page's hero, on each side of every breakpoint they turn on. One
+ * yellow label names the page, whichever element carries it, and the title stays the largest text
+ * on the page: at 48px between sm and lg it tied with the closing banner's heading, which is why it
+ * is 52px there (Morgan's change to the design spec, 2026-12-23).
+ */
+test('every detail page shows one yellow label and a title larger than its section headings, at every width', async ({
+  page,
+}) => {
+  // Nine widths per page, so the time grows with the site: 4 seconds per page.
+  test.setTimeout(DETAIL_ROUTES.length * 4_000);
+  for (const route of DETAIL_ROUTES) {
+    await page.goto(route);
+    const [yellow] = await paint(page, ['var(--color-primary)']);
+    for (const width of [360, 390, 639, 640, 768, 1023, 1024, 1279, 1280]) {
+      const at = `${route} at ${width}px`;
+      await page.setViewportSize({ width, height: 900 });
+      const look = await hero(page).evaluate((section) => {
+        const size = (element: Element) => parseFloat(getComputedStyle(element).fontSize);
+        const title = section.querySelector('h1')!;
+        const current = section.querySelector('nav [aria-current="page"]')!;
+        const eyebrow = title.previousElementSibling!;
+        const copy = Array.from(title.parentElement!.querySelectorAll(':scope > p')).filter(
+          (paragraph) => paragraph !== eyebrow,
+        );
+        const shown = (element: Element) => element.getClientRects().length > 0;
+        return {
+          labels: [current, eyebrow].filter(shown).map((element) => ({
+            text: element.textContent!.trim(),
+            colour: getComputedStyle(element).color,
+          })),
+          icon: shown(title.parentElement!.querySelector(':scope > svg')!),
+          title: size(title),
+          headings: Math.max(...Array.from(document.querySelectorAll('h2'), size)),
+          copy: Math.min(...copy.map(size)),
+        };
+      });
+      const wide = width >= XL;
+      expect(look.icon, `${at}: the icon`).toBe(wide);
+      expect(
+        look.labels.map((label) => label.text),
+        `${at}: the current step, then from xl the eyebrow`,
+      ).toEqual(wide ? [TITLES[route].eyebrow, TITLES[route].eyebrow] : [TITLES[route].eyebrow]);
+      const painted = await paint(
+        page,
+        look.labels.map((label) => label.colour),
+      );
+      const yellows = painted.filter((colour) => colour.join() === yellow.join());
+      expect(yellows, `${at}: one yellow label`).toHaveLength(1);
+      expect(painted.at(-1), `${at}: the label next to the title is the yellow one`).toEqual(
+        yellow,
+      );
+      expect(look.title, `${at}: the title is the largest heading`).toBeGreaterThan(look.headings);
+      expect(look.copy, `${at}: the description and the trust line`).toBeGreaterThanOrEqual(16);
+    }
   }
 });
 
