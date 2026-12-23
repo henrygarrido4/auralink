@@ -1281,10 +1281,11 @@
 
   /*
    * Rapid Tab presses can cancel a smooth scroll and leave focus off screen. Jump directly to
-   * keyboard focus, the footer's #top target, and the contact sections without JavaScript.
-   * In WebKit the changing navbar can interrupt the scroll to these anchors.
+   * keyboard focus, the footer's #top target and the contact tabs (sections without JavaScript).
+   * WebKit's changing navbar can interrupt a smooth scroll. Firefox can finish restoring the
+   * previous scroll position after focus has moved to the new tab on Back or Forward.
    */
-  html:has(:focus-visible, > body:target, [data-contact-panel]:target) {
+  html:has(:focus-visible, > body:target, [data-contact-panel]:target, [data-contact-tab]:target) {
     scroll-behavior: auto;
   }
 

@@ -123,6 +123,9 @@ function enhance(root: HTMLElement): void {
     if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0;
 
     tab.addEventListener('click', () => choose(id));
+    const clearRing = () => delete tab.dataset.keyboardFocus;
+    tab.addEventListener('blur', clearRing);
+    tab.addEventListener('pointerdown', clearRing);
   }
 
   list.addEventListener('keydown', (event) => {
@@ -141,6 +144,13 @@ function enhance(root: HTMLElement): void {
             : (current + last) % tabs.length;
     tabs[next]!.focus();
   });
+
+  // Firefox can drop :focus-visible when focus leaves a dialog or a hidden panel. Keep
+  // the keyboard outline on this tab until focus moves or the visitor uses a pointer.
+  const focusTab = (tab: HTMLButtonElement, keyboard: boolean) => {
+    tab.focus({ preventScroll: true, focusVisible: keyboard });
+    tab.toggleAttribute('data-keyboard-focus', keyboard && document.activeElement === tab);
+  };
 
   /** Whether following the link would only lead back to this page, whatever query it now has. */
   const leadsHere = (link: HTMLAnchorElement) => {
@@ -169,31 +179,51 @@ function enhance(root: HTMLElement): void {
     // value tells the navbar's menu that focus has somewhere to go (Navbar.astro).
     link.closest('dialog')?.close('followed');
     const tab = tabs[ids.indexOf(id)]!;
-    // The ring follows a key and not a pointer, whose click counts its presses in `detail`.
-    tab.focus({ preventScroll: true, focusVisible: event.detail === 0 });
+    // Firefox counts Enter on a link as a click with detail 1, but leaves pointerType empty.
+    // Browsers that still dispatch a MouseEvent use the click count instead.
+    focusTab(tab, event.pointerType === '' || event.detail === 0);
     // At once, as on arrival below: from the top of the page the navbar shrinks as the page moves,
     // and WebKit then drops a smooth scroll part-way, with the tab still off screen.
     tab.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
 
-  // A fragment the browser moves to, and Back or Forward, end here, often as both events.
+  // Firefox blurs a focused control after updating the address but before popstate. Remember
+  // that handoff only when the new entry is about to hide this panel. An ordinary blur or a
+  // move to another control must not pull focus back to the tabs on a later history change.
+  let blurredFor: string | undefined;
+  for (const panel of panels) {
+    panel.addEventListener(
+      'blur',
+      (event) => {
+        const id = named(location.hash) ?? noted();
+        blurredFor = !event.relatedTarget && id !== panel.dataset.contactPanel ? id : undefined;
+      },
+      true,
+    );
+  }
+
   const follow = () => {
     const id = named(location.hash) ?? noted();
     if (id) {
       const tab = tabs[ids.indexOf(id)]!;
       // Hiding the panel that holds focus would drop it to the page's start, so the chosen tab
       // takes it first. Focus anywhere else stays where it is.
-      const held = panels.some(
-        (panel) => panel.dataset.contactPanel !== id && panel.contains(document.activeElement),
-      );
-      if (held) tab.focus({ preventScroll: true });
+      const held =
+        (blurredFor === id && document.activeElement === document.body) ||
+        panels.some(
+          (panel) => panel.dataset.contactPanel !== id && panel.contains(document.activeElement),
+        );
+      blurredFor = undefined;
+      if (held) focusTab(tab, true);
       select(id);
       // Once the browser has done its own part: Chromium follows the entry's fragment after
       // `popstate`, which clears focus when it names nothing focusable (`#top`), and WebKit focuses
       // the tab by itself, then may drop the smooth scroll that should bring it into view.
       requestAnimationFrame(() => {
-        if (held && document.activeElement === document.body) tab.focus({ preventScroll: true });
+        if (held && document.activeElement === document.body) focusTab(tab, true);
         if (document.activeElement === tab) {
+          // WebKit can move focus from the calendar frame itself, without a visible ring.
+          tab.toggleAttribute('data-keyboard-focus', true);
           tab.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         }
       });

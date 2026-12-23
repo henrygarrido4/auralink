@@ -388,7 +388,7 @@ for (const viewport of [
         await press(menuButton(page));
         await press(menuCta(page));
         await expectBookingTabReached(page);
-        expect(await ringShown(bookTab(page)), 'no ring after a pointer').toBe(false);
+        await expect(bookTab(page), 'no ring after a pointer').toHaveCSS('outline-style', 'none');
 
         // Followed once, the menu still gives focus back when it is only closed.
         await press(menuButton(page));
@@ -431,7 +431,13 @@ for (const viewport of [
       await expect(menuCta(page)).toBeFocused();
       await page.keyboard.press('Enter');
       await expectBookingTabReached(page);
-      expect(await ringShown(bookTab(page)), 'the tab wears the ring after a key').toBe(true);
+      // Check the rendered outline. Firefox sometimes drops :focus-visible as a dialog closes.
+      await expect(bookTab(page)).toHaveCSS('outline-style', 'solid');
+      await expect(bookTab(page)).toHaveCSS('outline-width', '2px');
+      await expect(bookTab(page)).toHaveCSS('outline-offset', '2px');
+      await page.keyboard.press(tab);
+      await expect(page.locator('#book-call-panel')).toBeFocused();
+      await expect(bookTab(page)).toHaveCSS('outline-style', 'none');
     });
   });
 }

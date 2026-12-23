@@ -687,12 +687,11 @@ for (const viewport of [
       page,
       browserName,
     }) => {
-      const expectFocusOn = async (tab: typeof bookTab, ring = true) => {
+      const expectFocusOn = async (tab: typeof bookTab) => {
         await expect(tab(page)).toHaveAttribute('aria-selected', 'true');
         await expect(tab(page)).toBeFocused();
-        if (ring) {
-          await expect(tab(page), 'the ring shows').toHaveCSS('outline-style', 'solid');
-        }
+        await expect(tab(page), 'the ring shows').toHaveCSS('outline-style', 'solid');
+        await expect(tab(page)).toHaveCSS('outline-width', '2px');
         await expect(tab(page)).toBeInViewport({ ratio: 1 });
         await expect
           .poll(
@@ -711,8 +710,7 @@ for (const viewport of [
       await cta(page).focus();
       await page.keyboard.press('Enter');
       await expect(bookTab(page)).toBeFocused();
-      // From the panel itself, then from Calendly's frame inside it. Its keys are not this
-      // document's, so an engine may leave the ring out after the second; WebKit does.
+      // Both the panel and Calendly's frame must return focus with a visible outline.
       for (const stops of [1, 2]) {
         await page.goBack();
         await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
@@ -725,7 +723,7 @@ for (const viewport of [
           'the keyboard is in the booking panel',
         ).toBe(true);
         await page.goBack();
-        await expectFocusOn(messageTab, stops === 1 || browserName === 'chromium');
+        await expectFocusOn(messageTab);
         await page.goForward();
         await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
       }
