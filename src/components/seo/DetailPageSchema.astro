@@ -7,9 +7,9 @@ import { organization, site, website } from '@/data/site';
  * itself (a `Service` with the studio as provider and the page it is the subject of, or a `WebPage`
  * for an industry, whose `audience` is that kind of business), the breadcrumb from the home page
  * through the hub, and the four visible questions and answers as a `FAQPage`. No rating, review,
- * price, area served, or result is stated. The studio and the site are the home page's own nodes, by the same `@id`
- * (`organization` and `website` in src/data/site.ts), so every page describes one entity (audit
- * item F16, 2026-12-05; the site and the questions too since Sprint 2, 2026-12-23).
+ * price, area served, or result is stated. The studio and the site are the home page's own nodes,
+ * by the same `@id` (`organization` and `website` in src/data/site.ts), so every page describes one
+ * entity (audit item F16, 2026-12-05; the site and the questions too since Sprint 2, 2026-12-23).
  */
 interface Props {
   kind: 'service' | 'industry';

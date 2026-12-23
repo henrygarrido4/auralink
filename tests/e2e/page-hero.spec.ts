@@ -26,8 +26,8 @@ import { builtRoutes } from './routes';
  * highlighted words in primary, a primary rule, the description in the band's light text, and,
  * on the pricing page, a short note under it. Below xl a detail page's icon and eyebrow are hidden
  * and the trail's last step, in primary, is the label instead, so that "Book a free call" is wholly
- * on the first screen of all 25 (Sprint 2, 2026-12-23). The logo's mark (src/assets/aura-hero.svg, the
- * owner's file) rests on the band's bottom edge at the right, centred on a glow and three rings
+ * on the first screen of all 25 (Sprint 2, 2026-12-23). The logo's mark (src/assets/aura-hero.svg,
+ * the owner's file) rests on the band's bottom edge at the right, centred on a glow and three rings
  * which that edge cuts in half, with three pixels on the outer ring. It is beside the copy from
  * lg and under it below lg, never behind text, and all of it is decorative. On load the glow
  * fades in, the rings open, the mark rises, and the pixels pop in, once, within 2.5s. The copy
@@ -47,7 +47,7 @@ interface HeroCopy {
   eyebrow: string;
   /** A short note under the description, on the pricing page only. */
   note?: string;
-  /** The page's icon file in src/assets/icons/, on the detail pages only, where it shows from xl. */
+  /** The page's icon file in src/assets/icons/, on the detail pages only, shown from xl. */
   icon?: string;
   /** Home, the hub, then the page, on the detail pages only. */
   crumbs?: Crumb[];

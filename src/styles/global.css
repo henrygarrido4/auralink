@@ -1194,9 +1194,9 @@
  * for scroll. Links and the call to action keep their size.
  *
  * `--navbar-bar` is the height at the top of the page, and `scroll-padding-top` stays there: it is
- * the taller of the two, so focused content stays clear after the bar shrinks as well. The animation
- * runs only where scroll timelines exist and motion is allowed. Reduced motion and every other
- * browser keep the 5rem bar and the 3rem logo.
+ * the taller of the two, so focused content stays clear after the bar shrinks as well. The
+ * animation runs only where scroll timelines exist and motion is allowed. Reduced motion and every
+ * other browser keep the 5rem bar and the 3rem logo.
  *
  * `--navbar-scrolled` is the height the bar settles at once the page is scrolled past that range:
  * the shut height where the animation runs, 5rem elsewhere. The pricing comparison's headings stick

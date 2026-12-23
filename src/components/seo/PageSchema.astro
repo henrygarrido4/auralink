@@ -3,12 +3,13 @@ import { organization, site, website } from '@/data/site';
 
 /**
  * JSON-LD for a hub or utility page: the page's type, name, and URL, the site it belongs to, and
- * the studio as its subject, both by the `@id` the home page gives them. The contact and About pages also pass `contact`, the studio's address
- * and number from `contactDetails`, which they show (the owner's approval, 2026-11-20), so the
- * Organization node carries them too. The About page also passes `location`, the city it names
- * (`businessLocation`, the owner's, 2026-11-22), as a PostalAddress with no street or postal
- * code, since none is published. Nothing is marked up that is not visible on the page. `WebPage`
- * is for a page with no more specific type, such as the privacy policy.
+ * the studio as its subject, both by the `@id` the home page gives them. The contact and About
+ * pages also pass `contact`, the studio's address and number from `contactDetails`, which they show
+ * (the owner's approval, 2026-11-20), so the Organization node carries them too. The About page
+ * also passes `location`, the city it names (`businessLocation`, the owner's, 2026-11-22), as a
+ * PostalAddress with no street or postal code, since none is published. Nothing is marked up that
+ * is not visible on the page. `WebPage` is for a page with no more specific type, such as the
+ * privacy policy.
  */
 interface Props {
   type: 'AboutPage' | 'CollectionPage' | 'ContactPage' | 'WebPage';

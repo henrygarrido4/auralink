@@ -19,9 +19,9 @@ import {
  * cards on white cards (website development and search visibility linking to each catalogue
  * service's page, digital advertising naming its own two over one link to their page) and the
  * hub's "View all services" (AboutServices.astro), then the shared contact banner. The portrait is
- * lazy, sized, and described; its panel and bar are decorative. From lg it sits right of the copy and
- * the pillar and service cards share a row; below lg everything stacks. Nothing in these sections
- * animates, and the page ships no island.
+ * lazy, sized, and described; its panel and bar are decorative. From lg it sits right of the copy
+ * and the pillar and service cards share a row; below lg everything stacks. Nothing in these
+ * sections animates, and the page ships no island.
  *
  * Where the studio is based, the city the owner gave on 2026-11-22 (`businessLocation`), is said
  * as eylercreative.com/about says its own: in the hero's description, then in a smaller block

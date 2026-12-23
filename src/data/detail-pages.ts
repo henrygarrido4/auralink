@@ -118,7 +118,7 @@ export interface PathItem {
   readonly label?: string;
   readonly title: string;
   readonly text: string;
-  /** The one action a client's page could offer on this path: shown as a quoted example, not a link. */
+  /** The one action a client's page could offer on this path: a quoted example, not a link. */
   readonly action?: string;
   readonly icon?: IconName;
 }
