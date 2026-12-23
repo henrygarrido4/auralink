@@ -4,8 +4,6 @@ import { site, workCta } from '../../src/data/site';
 import {
   featuredWork,
   ownSiteCta,
-  ownSiteStatus,
-  projectStatus,
   servicesHeadingOf,
   statusOf,
   workPage,
@@ -20,7 +18,7 @@ import { scrollToRest } from './scroll';
  * 2026-11-22), after the introduction and before the contact banner, with the shared eyebrow, the
  * near-black heading, the primary rule, the sentence, the near-black "View all projects" text
  * link to the work page, and one frosted white card per project (WorkCard.astro): the site's
- * homepage in a browser window, how it is built and that it is a concept, the name, and the
+ * homepage in a browser window, its platform and status, the name, and the
  * service tiles' white arrow box, the whole card one link to the project's section on the work
  * page. Three across from lg, two by two with the introduction in the first cell from sm, stacked
  * below. Under the pointer the screenshot grows a little and the arrow box fills primary, as it
@@ -111,9 +109,11 @@ test('the home page shows three project cards after the introduction, on the whi
     const link = card.getByRole('link');
     await expect(link).toHaveCount(1);
     await expect(link).toHaveAttribute('href', `/work/#${project.id}`);
-    // Named by its visible text, in order: how it is built, that it is a concept, and the
+    // Named by its visible text, in order: its platform, its status, and the
     // name; the arrow is the action, and the browser bar is decorative and adds nothing.
-    await expect(link).toHaveAccessibleName(`${project.platform} ${projectStatus} ${project.name}`);
+    await expect(link).toHaveAccessibleName(
+      `${project.platform} ${statusOf(project)} ${project.name}`,
+    );
     await expect(card.getByRole('heading', { level: 3 })).toHaveText(project.name);
     // Frosted white, so the band's aura tints it (engines write the 70% alpha as `/ 0.7` in
     // oklab or `, 0.7` in rgba). The arrow box is the service tiles' (the owner, 2026-11-22):
@@ -287,6 +287,7 @@ test('the overview explains the three parts and indexes the projects, each a lin
     const link = links.nth(position);
     await expect(link).toHaveAttribute('href', `#${project.id}`);
     await expect(link).toContainText(project.name);
+    await expect(link).toContainText(statusOf(project));
     await expect(link).toContainText(`${project.platform} · ${project.industry}`);
     // The thumbnail (the redesign of 2026-11-26): the top of the site in a browser window whose
     // bar is decorative, lazy, with empty alt text, since the card's text names the project and
@@ -396,7 +397,7 @@ test('each project tells the challenge, the solution, and the services, and ends
 
       // The outlined button, with no transitions and no border light: the secondary's white
       // mirror for the charcoal panel (the owner, 2026-11-26), transparent at rest with a white
-      // label. On a concept it opens the site in a new tab, named with the project and the new
+      // label. On an external project it opens the site in a new tab, named with the project and the new
       // tab. Every listed site opens without a password, so no note describes the button. The
       // studio's own website, which the visitor is already on, ends instead with the entry's
       // last line and the button inviting a call, in this tab.
@@ -409,7 +410,7 @@ test('each project tells the challenge, the solution, and the services, and ends
         await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await expect(button).toHaveCSS('color', await resolve(page, 'var(--color-base-100)'));
       };
-      if (project.ownSite) {
+      if (project.kind === 'studio') {
         await expect(section.getByText(ownSiteCta.lead, { exact: true })).toBeVisible();
         const call = section.getByRole('link', { name: ownSiteCta.label, exact: true });
         await outlined(call);
@@ -428,10 +429,30 @@ test('each project tells the challenge, the solution, and the services, and ends
   }
 });
 
+test('PR Barber Studio leads the portfolio and the former barbershop link still works', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const first = cards(page).first().getByRole('link');
+  await expect(first).toHaveAccessibleName('Custom static website Live website PR Barber Studio');
+  await expect(first).toHaveAttribute('href', '/work/#pr-barber-studio');
+  await expect(cards(page).getByText('Concept', { exact: true })).toHaveCount(2);
+  await page.goto('/work/#johnnys-exclusive-barbershop');
+  const project = page.getByRole('region', { name: 'PR Barber Studio', exact: true });
+  await expect(project.locator('[data-work-panel]:target')).toBeInViewport();
+  await expect(project.getByText('Live website', { exact: true })).toBeVisible();
+  await expect(project).not.toContainText(/concept|what we'd manage/i);
+  await expect(project.getByRole('link', { name: /View live website/ })).toHaveAttribute(
+    'href',
+    'https://prbarberstudio.com/',
+  );
+  await expect(page.locator('a[href*="exclusivecutzz.netlify.app"]')).toHaveCount(0);
+});
+
 test("the studio's own website comes last, on the work page only, and says it is not a client's", async ({
   page,
 }) => {
-  const own = workProjects.filter((project) => project.ownSite);
+  const own = workProjects.filter((project) => project.kind === 'studio');
   expect(own, 'one own website').toHaveLength(1);
   const [studio] = own;
   expect(workProjects.at(-1), 'after the concepts').toBe(studio);
@@ -445,11 +466,11 @@ test("the studio's own website comes last, on the work page only, and says it is
   // On the work page its label is its own, and no concept wears that label.
   await page.goto('/work/');
   const section = projectSection(page, studio);
-  await expect(section.getByText(ownSiteStatus, { exact: true })).toBeVisible();
-  await expect(section.getByText(projectStatus, { exact: true })).toHaveCount(0);
+  await expect(section.getByText('Our own website', { exact: true })).toBeVisible();
+  await expect(section.getByText('Concept', { exact: true })).toHaveCount(0);
   for (const project of featuredWork) {
     await expect(
-      projectSection(page, project).getByText(ownSiteStatus, { exact: true }),
+      projectSection(page, project).getByText('Our own website', { exact: true }),
     ).toHaveCount(0);
   }
   // It says what a buyer can check, not what the site achieves: no score, no reason visitors stay,
@@ -557,7 +578,9 @@ test('the JSON-LD describes the page, the trail, and one item per project', asyn
       mainEntityOfPage: `${site.url}/work/#${project.id}`,
       creator: { '@id': `${site.url}/#organization` },
     });
-    expect(item['@id'], project.name).toBe(project.ownSite ? `${site.url}/#website` : undefined);
+    expect(item['@id'], project.name).toBe(
+      project.kind === 'studio' ? `${site.url}/#website` : undefined,
+    );
   }
 });
 
@@ -570,9 +593,10 @@ test.describe('without JavaScript', () => {
     for (const project of workProjects) {
       const section = projectSection(page, project);
       await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
-      const [link, href] = project.ownSite
-        ? [section.getByRole('link', { name: ownSiteCta.label, exact: true }), ownSiteCta.href]
-        : [section.getByRole('link', { name: siteLinkName(project) }), project.link.href];
+      const [link, href] =
+        project.kind === 'studio'
+          ? [section.getByRole('link', { name: ownSiteCta.label, exact: true }), ownSiteCta.href]
+          : [section.getByRole('link', { name: siteLinkName(project) }), project.link.href];
       await expect(link).toHaveAttribute('href', href);
     }
   });

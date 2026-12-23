@@ -65,7 +65,7 @@ test('the services, industries, work, and about pages have titles a searcher can
   for (const [route, title] of [
     ['/services/', 'Website and Digital Marketing Services'],
     ['/industries/', 'Industries We Build Websites For'],
-    ['/work/', 'Website Concepts and Our Own Site'],
+    ['/work/', 'Live Websites and Design Concepts'],
     ['/about/', 'Meet Henry Garrido, Founder and Developer'],
   ]) {
     await page.goto(route);

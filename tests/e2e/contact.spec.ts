@@ -207,7 +207,7 @@ test('beside Send message, the form links to the privacy policy, which is publis
   const link = form(page).getByRole('link', { name: 'privacy policy' });
   await expect(link).toHaveAttribute('href', privacyPage.href);
   await expect(link.locator('xpath=..')).toHaveText(
-    'We use what you send only to respond to your inquiry. Our privacy policy has the details.',
+    'We use what you send to respond to your inquiry and keep a record of it. Our privacy policy has the details.',
   );
   await link.click();
   await expect(page).toHaveURL(new RegExp(`${privacyPage.href}$`));
@@ -622,11 +622,8 @@ for (const viewport of [
       await expect(page).toHaveURL(/#top$/);
       await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
       await expect(message(page)).toBeVisible();
-      // The browser's own smooth scroll. WebKit on a busy machine drops it inside the navbar's
-      // 100px collapse range, on any code, so the top is reached to within that range.
-      await expect
-        .poll(() => page.evaluate(() => window.scrollY), 'back at the top')
-        .toBeLessThan(100);
+      await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+      await expect.poll(() => page.evaluate(() => window.scrollY), 'back at the top').toBe(0);
 
       const skip = page.getByRole('link', { name: 'Skip to main content' });
       await page.evaluate(() => document.body.focus());

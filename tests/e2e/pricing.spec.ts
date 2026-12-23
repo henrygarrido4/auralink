@@ -297,7 +297,7 @@ test.describe('packages', () => {
   });
 });
 
-test('the packages name the city and link to the concepts; the table says what its SEO row covers', async ({
+test('the packages name the city and link to live sites and concepts; the table says what its SEO row covers', async ({
   page,
 }) => {
   await page.goto(ROUTE);
@@ -307,7 +307,7 @@ test('the packages name the city and link to the concepts; the table says what i
   await expect(
     packages.getByRole('link', { name: packagesSection.workLink.label }),
   ).toHaveAttribute('href', '/work/');
-  expect(packagesSection.workLink.label, 'the concepts are called concepts').toMatch(/concept/i);
+  expect(packagesSection.workLink.label).toMatch(/live websites.*concepts/i);
 
   const note = page.locator('#compare [data-comparison-note]');
   await expect(note).toHaveText(

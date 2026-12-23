@@ -20,9 +20,24 @@ test('build artifacts are served', async ({ request }) => {
   }
 });
 
-test('unknown routes return 404', async ({ request }) => {
-  const response = await request.get('/this-route-does-not-exist/');
-  expect(response.status()).toBe(404);
+test('unknown routes return a non-indexable 404 with working paths back into the site', async ({
+  page,
+  request,
+}) => {
+  const response = await page.goto('/this-route-does-not-exist/nested/');
+  expect(response?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Page not found.');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  const links = page.getByRole('navigation', { name: 'Suggested pages' }).getByRole('link');
+  const paths = ['/', '/services/', '/work/'];
+  await expect(links).toHaveCount(paths.length);
+  for (const [index, path] of paths.entries()) {
+    await expect(links.nth(index)).toHaveAttribute('href', path);
+    expect((await request.get(path)).status()).toBe(200);
+  }
+  const sitemap = await request.get('/sitemap-0.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(await sitemap.text()).not.toContain('/404');
 });
 
 test('every internal link on every built page resolves', async ({ page, request }) => {

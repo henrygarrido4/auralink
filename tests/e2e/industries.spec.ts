@@ -29,7 +29,7 @@ import { scrollToRest } from './scroll';
  * reload per width (the hero's image decoded each time) the hero suite's image sampling failed in
  * mobile WebKit during full parallel runs.
  */
-const EYEBROW = 'Who we work with';
+const EYEBROW = 'Who we build for';
 const HEADING = 'Built for businesses like yours.';
 const SENTENCE =
   'From local service businesses to growing brands, we create professional websites designed around your industry, your customers, and your goals.';

@@ -172,6 +172,10 @@ export const customWebsites: ServicePage = {
     ],
     links: [
       {
+        label: 'Explore PR Barber Studio’s live website in English and Spanish',
+        href: '/work/#pr-barber-studio',
+      },
+      {
         label: 'Websites for construction and home services',
         href: '/industries/construction-home-services/',
       },

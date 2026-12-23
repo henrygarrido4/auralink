@@ -158,7 +158,13 @@ export const medSpasSalonsWellness: IndustryPage = {
   },
   invitation: {
     heading: 'Tell us about your services and how clients book',
-    text: 'Share your menu, your booking system, and what happens after a first visit; we will suggest the journey for each service type.',
+    text: 'Show us your menu and booking system. We’ll suggest how to help customers choose a service, book a time and plan their next visit.',
+    links: [
+      {
+        label: 'See how PR Barber Studio’s live website connects haircuts to booking',
+        href: '/work/#pr-barber-studio',
+      },
+    ],
     bring: [
       'Your website and booking system',
       'Your service menu with durations',

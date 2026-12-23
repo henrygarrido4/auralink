@@ -209,8 +209,7 @@ test('the hero works from the keyboard: trail, booking, then prices, and Enter o
 }) => {
   // Calendly is never reached.
   await page.route(/calendly\.com/, (route) => route.abort());
-  // Scrolling at once: Chromium drops a smooth scroll when keys come faster than a person's.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const tab = tabKey(browserName);
   await page.goto('/industries/dental/');
   const band = page.locator('[aria-labelledby="page-title"]');
@@ -242,6 +241,16 @@ test('the hero works from the keyboard: trail, booking, then prices, and Enter o
     await page.keyboard.press(`Shift+${tab}`);
     await reached(index);
   }
+
+  // Start far enough down that the breadcrumbs are off screen. With no pause between keys,
+  // a smooth scroll can be interrupted before it catches up with keyboard focus.
+  await stops[3].focus();
+  await stops[3].evaluate((link) => link.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(stops[0]).not.toBeInViewport();
+  for (let i = 0; i < 3; i++) await page.keyboard.press(`Shift+${tab}`);
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  await reached(0);
+  await expect(stops[0]).toBeInViewport({ ratio: 1 });
 
   await stops[2].focus();
   await page.keyboard.press('Enter');
@@ -382,7 +391,11 @@ test('a service page names the city and links on to related pages that exist', a
       );
       expect(onward.size, 'at least two onward pages').toBeGreaterThanOrEqual(2);
       for (const link of [...expected, ...answers]) {
-        if (link.href.startsWith('/work/')) expect(link.label).toMatch(/concept|our own website/i);
+        if (link.href === '/work/#pr-barber-studio') {
+          expect(link.label).toMatch(/PR Barber Studio.*live website/i);
+        } else if (link.href.startsWith('/work/')) {
+          expect(link.label).toMatch(/concept|our own website/i);
+        }
         const [path, anchor] = link.href.split('#');
         if (!checked.has(path)) checked.set(path, (await page.request.get(path)).status());
         expect(checked.get(path), `${link.href} is built`).toBe(200);

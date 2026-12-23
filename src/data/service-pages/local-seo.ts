@@ -178,8 +178,8 @@ export const localSeo: ServicePage = {
         href: '/industries/construction-home-services/',
       },
       {
-        label: 'See a barbershop concept site written for local search',
-        href: '/work/#johnnys-exclusive-barbershop',
+        label: 'See PR Barber Studio’s live website in Humble',
+        href: '/work/#pr-barber-studio',
       },
     ],
   },

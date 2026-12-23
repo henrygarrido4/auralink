@@ -3,7 +3,7 @@ import DetailSection from '@/components/sections/DetailSection.astro';
 import BrowserFrame from '@/components/ui/BrowserFrame.astro';
 import Icon from '@/components/ui/Icon.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
-import { workPage, workProjects } from '@/data/work';
+import { statusOf, workPage, workProjects } from '@/data/work';
 
 /**
  * The first section of the work page, after the "How to read these four" section of the Eyler
@@ -111,7 +111,7 @@ const focus =
                     {project.name}
                   </span>
                   <span class="mt-1.5 block text-xs leading-snug text-base-content/70 sm:text-sm">
-                    {project.platform} · {project.industry}
+                    {statusOf(project)} · {project.platform} · {project.industry}
                   </span>
                 </span>
                 <Icon

@@ -43,7 +43,7 @@ const projects = {
     position: index + 1,
     item: {
       '@type': 'CreativeWork',
-      ...(project.ownSite && { '@id': website['@id'] }),
+      ...(project.kind === 'studio' && { '@id': website['@id'] }),
       name: project.name,
       description: project.description,
       url: project.link.href,

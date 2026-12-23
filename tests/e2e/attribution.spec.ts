@@ -12,7 +12,7 @@ import { watchConsole } from './console';
  * src/lib/inquiry-form.ts, src/lib/booking-embed.ts, and ProjectInquiryForm.astro.
  *
  * As in contact.spec.ts, neither Netlify nor Calendly is reached: the form's POST is answered by
- * the test, Calendly's widget script by a stub that appends an iframe of the booking URL, and the
+ * the test, Calendly's widget script by a stub that merges the page, URL and option tags, and the
  * booking page by a blank document, from which the test posts Calendly's messages itself. No
  * inquiry is sent and nothing is booked.
  */
@@ -25,7 +25,17 @@ const WIDGET_STUB = `
   window.Calendly = {
     initInlineWidget(options) {
       const frame = document.createElement('iframe');
-      frame.src = options.url;
+      const src = new URL(options.url);
+      const host = new URLSearchParams(location.search);
+      // Calendly inherits tags from the host page. The widget URL overrides them, then utm wins.
+      for (const [key, name] of Object.entries({
+        utmSource: 'utm_source', utmMedium: 'utm_medium', utmCampaign: 'utm_campaign',
+        utmContent: 'utm_content', utmTerm: 'utm_term', salesforceUuid: 'salesforce_uuid',
+      })) {
+        const value = options.utm?.[key] ?? src.searchParams.get(name) ?? host.get(name);
+        if (value !== null) src.searchParams.set(name, value);
+      }
+      frame.src = src.href;
       frame.title = 'Select a Date & Time - Calendly';
       frame.addEventListener('load', () => {
         if (options.resize) options.parentElement.style.height = '602px';
@@ -174,6 +184,32 @@ test('a later page with other tags does not replace the first record of the visi
   expect(sent.get('landing_page')).toBe('/services/');
 });
 
+for (const landing of ['/services/', '/services/?utm_source=google&utm_term=a%2Bb%20studio']) {
+  test(`booking and inquiry keep the campaign from ${landing} when a later link adds tags`, async ({
+    page,
+  }) => {
+    await page.goto(landing);
+    const contact = `/contact/?${query(TAGS)}&salesforce_uuid=ignored#book-call`;
+    await page.goto(contact);
+    await expect(embed(page)).toHaveAttribute('data-booking-state', 'ready');
+    expect(new URL(page.url()).search).toBe(new URL(contact, page.url()).search);
+    const frame = new URL((await embed(page).locator('iframe').getAttribute('src'))!);
+    const link = new URL((await page.locator('a[data-booking-link]').getAttribute('href'))!);
+    const first = new URL(landing, page.url()).searchParams;
+    for (const name of UTM_NAMES) {
+      const value = first.get(name) ?? '';
+      await expect(form(page).locator(`input[name="${name}"]`)).toHaveValue(value);
+      expect(frame.searchParams.get(name) ?? '', name).toBe(value);
+      expect(link.searchParams.get(name), name).toBe(first.get(name));
+    }
+    for (const url of [frame, link]) {
+      expect(url.searchParams.get('salesforce_uuid') ?? '').toBe('');
+      expect(url.searchParams.has('fbclid')).toBe(false);
+      expect(url.searchParams.has('landing_page')).toBe(false);
+    }
+  });
+}
+
 test('a visit with no tags sends the landing page and empty tags', async ({ page }) => {
   const bodies = await answerPosts(page);
   await page.goto(contactRoutes.sendMessage);
@@ -182,6 +218,15 @@ test('a visit with no tags sends the landing page and empty tags', async ({ page
   for (const name of Object.keys(TAGS)) expect(sent.get(name), name).toBe('');
   expect(sent.get('landing_page')).toBe('/contact/');
   expect(sent.get('package')).toBe('');
+});
+
+test('the campaign length cap keeps the booking and form tags encodable', async ({ page }) => {
+  const prefix = 'a'.repeat(254);
+  await page.goto(`/contact/?${query({ utm_content: prefix + '📣' })}`);
+  await expect(embed(page)).toHaveAttribute('data-booking-state', 'ready');
+  await expect(form(page).locator('input[name="utm_content"]')).toHaveValue(prefix);
+  const frame = new URL((await embed(page).locator('iframe').getAttribute('src'))!);
+  expect(frame.searchParams.get('utm_content')).toBe(prefix);
 });
 
 test("an Instagram bio link's mended tags and a Facebook click id after the fragment are kept", async ({
@@ -218,6 +263,12 @@ test('with storage blocked, the page still sends the tags its own address carrie
   });
   const bodies = await answerPosts(page);
   await page.goto(`/contact/?${query({ utm_source: 'facebook', fbclid: 'IwAR9' })}#send-message`);
+  await page.getByRole('tab', { name: 'Book a free call' }).click();
+  await expect(embed(page)).toHaveAttribute('data-booking-state', 'ready');
+  const frame = new URL((await embed(page).locator('iframe').getAttribute('src'))!);
+  expect(frame.searchParams.get('utm_source')).toBe('facebook');
+  expect(frame.searchParams.has('fbclid')).toBe(false);
+  await page.getByRole('tab', { name: 'Send a message' }).click();
   await sendMessage(page);
   expect(bodies[0]!.get('utm_source')).toBe('facebook');
   expect(bodies[0]!.get('fbclid')).toBe('IwAR9');

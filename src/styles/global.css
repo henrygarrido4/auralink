@@ -1279,6 +1279,15 @@
     scroll-padding-top: var(--navbar-bar);
   }
 
+  /*
+   * Rapid Tab presses can cancel a smooth scroll and leave focus off screen. Jump directly to
+   * keyboard focus and to the footer's #top target (the body), where the expanding navbar can
+   * interrupt a smooth return in WebKit. Other links keep their usual scrolling.
+   */
+  html:has(:focus-visible, > body:target) {
+    scroll-behavior: auto;
+  }
+
   /* Section titles are Mukta. Smaller headings share it through --font-subheaders. */
   h1,
   h2 {

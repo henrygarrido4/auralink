@@ -220,8 +220,7 @@ export interface Invitation {
   readonly bring: readonly string[];
   /**
    * Up to four pages worth reading before getting in touch: pricing, a related service, an
-   * industry page, a concept on /work/ (audit item S1-2 §0 M2, 2026-12-05). Shown as text links
-   * under the heading; a link to /work/ says "concept" or "our own website" in its label.
+   * industry page or a project on /work/. A project link should name its status.
    */
   readonly links?: readonly { readonly label: string; readonly href: string }[];
 }

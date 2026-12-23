@@ -191,8 +191,8 @@ export const packagesSection = {
     text: 'After launch, choose Auralink Website Care or host your finished website with a compatible provider.',
   },
   note: 'Delivery timelines are estimates and depend on timely content, feedback, and approvals. The two-week preview is a design milestone, not a promise of a completed website. Complex requirements are quoted separately.',
-  /** Under the hosting line: the concepts, labelled as concepts (S1-2 §4, M6, 2026-12-05). */
-  workLink: { label: "See the concept websites we've built", href: '/work/' },
+  /** Portfolio link under the hosting line. */
+  workLink: { label: 'Explore live websites and design concepts', href: '/work/' },
 } as const;
 
 /** A cell of the comparison table: included, not included, or a short value. */
