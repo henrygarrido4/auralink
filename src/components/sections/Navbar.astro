@@ -157,7 +157,8 @@ const linkUnderline =
 
   if (menu && opener) {
     /*
-     * Opening moves focus to the close button and closing returns it to this button. A ring on
+     * Opening moves focus to the close button and closing returns it to this button, unless a
+     * link in the menu led to a place on this page, which then has focus. A ring on
      * the control focus lands on is right after a key and noise after a tap. Chromium and Firefox
      * weigh that themselves; WebKit shows the ring after a pointer too (its bug 247416: the
      * button `showModal()` focuses, and the one a script focuses afterwards, on iOS and macOS),
@@ -173,12 +174,18 @@ const linkUnderline =
     };
 
     opener.addEventListener('click', () => {
+      menu.returnValue = '';
       menu.showModal();
       const focused = document.activeElement;
       if (byPointer && focused instanceof HTMLElement) focusWithoutRing(focused);
     });
     // Safari does not focus a button on click, so return focus to the opener explicitly.
-    menu.addEventListener('close', () => (byPointer ? focusWithoutRing(opener) : opener.focus()));
+    menu.addEventListener('close', () => {
+      // Closed by a link followed on this page, which has moved focus (src/lib/contact-tabs.ts).
+      if (menu.returnValue === 'followed') return;
+      if (byPointer) focusWithoutRing(opener);
+      else opener.focus();
+    });
     // The dialog element is the scrim; a click that lands on it missed the panel.
     menu.addEventListener('click', (event) => {
       if (event.target === menu) menu.close();

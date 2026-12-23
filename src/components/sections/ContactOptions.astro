@@ -16,7 +16,8 @@ import type { IconName } from '@/lib/icons';
  *
  * The two paths stay independent: neither asks for the other first, and switching keeps
  * everything each holds, since the panel not chosen is only `hidden`. The behaviour is in
- * src/lib/contact-tabs.ts (the WAI-ARIA tabs pattern, the fragment in the URL, Back and Forward)
+ * src/lib/contact-tabs.ts (the WAI-ARIA tabs pattern, the fragment in the URL, Back and Forward,
+ * and the page's links to itself, followed in place so that a draft is never lost to a reload)
  * and src/lib/booking-embed.ts (the scheduler). The tab ids are the fragments the rest of the
  * site links to, `contactRoutes` in src/data/site.ts: `#book-call` and `#send-message`.
  *
@@ -110,10 +111,10 @@ const panel =
  * (BaseLayout.astro), so in practice its tags read the mended address. The page then opens on
  * the tab and scrolls to it as for a plain fragment (src/lib/contact-tabs.ts).
  *
- * Then applies the first choice as soon as the card is parsed: the bar shows, the panel the URL's
- * fragment does not name is hidden, and the scheduler's container takes the room it will need
- * (`idle`; without a script it keeps the smaller room its placeholder needs), all before the
- * browser paints the section. Kept to what the eye would catch; src/lib/contact-tabs.ts and
+ * Then applies the first choice as soon as the card is parsed: the bar shows, the panel not chosen
+ * (by the URL's fragment, else by the tab noted on the history entry) is hidden, and the
+ * scheduler's container takes the room it will need (`idle`; without a script it keeps the smaller
+ * room its placeholder needs), all before the browser paints the section. Kept to what the eye would catch; src/lib/contact-tabs.ts and
  * src/lib/booking-embed.ts do the rest once the page's scripts run.
  */}
 <script is:inline>
@@ -129,7 +130,7 @@ const panel =
         return '';
       }
     };
-    // A fragment's name is its part before any "&" or "?". `fromHash` in src/lib/contact-tabs.ts
+    // A fragment's name is its part before any "&" or "?". `named` in src/lib/contact-tabs.ts
     // reads it the same way and this script cannot import it: the two must match.
     const nameIn = (fragment) => decode(fragment.split(/[&?]/)[0]);
 
@@ -161,7 +162,9 @@ const panel =
     }
 
     const hash = nameIn(location.hash.slice(1));
-    const chosen = ids.includes(hash) ? hash : ids[0];
+    // Back or a reload, on a fragment that names no tab: the one `noted` there (contact-tabs.ts).
+    const noted = history.state?.contactTab;
+    const chosen = [hash, noted].find((id) => ids.includes(id)) ?? ids[0];
     const list = root.querySelector('[data-contact-tablist]');
     if (list) list.hidden = false;
     for (const panel of root.querySelectorAll('[data-contact-panel]')) {

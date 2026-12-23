@@ -12,6 +12,7 @@ import {
 } from '../../src/data/site';
 import { watchConsole } from './console';
 import { builtRoutes } from './routes';
+import { scrollToRest } from './scroll';
 
 /**
  * Contact page (src/pages/contact/index.astro; the owner's brief of 2026-11-20): the dark hero
@@ -530,6 +531,225 @@ test('a fragment the page moves to with a click id after it still chooses its ta
   await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
   await expect(form(page)).toBeVisible();
   await expect(bookPanel(page)).toBeHidden();
+});
+
+/**
+ * Links on this page to this page (S2-1). With a query in the address, `/contact/#book-call` is
+ * another document to the browser, and following it threw away the message, the chosen package, and
+ * the query. The page follows such a link in place instead (src/lib/contact-tabs.ts). Each test
+ * arrives as a visitor from an ad or a pricing button does, types a message, and leaves a mark on
+ * the window that only this document carries.
+ */
+const DRAFT = 'We run a dental clinic and need a new website.';
+const ARRIVAL = '/contact/?package=starter&utm_source=test#send-message';
+const cta = (page: Page) =>
+  page.getByRole('banner').getByRole('link', { name: /^Book a (free )?call$/ });
+const footerLink = (page: Page, label: string) =>
+  page.getByRole('contentinfo').getByRole('link', { name: label, exact: true });
+
+async function arriveAndType(page: Page) {
+  await page.goto(ARRIVAL);
+  await expect(page.locator('[data-contact-tabs]')).toHaveAttribute('data-contact-tabs', 'ready');
+  await message(page).fill(DRAFT);
+  await page.evaluate(() => Object.assign(window, { __sameDocument: true }));
+}
+
+/** The document, the draft, the package, the query, and the attribution fields are all still here. */
+async function expectDraftKept(page: Page) {
+  expect(
+    await page.evaluate(() => '__sameDocument' in window),
+    'the page was not loaded again',
+  ).toBe(true);
+  expect(new URL(page.url()).search).toBe('?package=starter&utm_source=test');
+  await expect(message(page)).toHaveValue(DRAFT);
+  await expect(page.locator('select[name="package"]')).toHaveValue('Starter');
+  await expect(form(page).locator('input[name="utm_source"]')).toHaveValue('test');
+  await expect(form(page).locator('input[name="landing_page"]')).toHaveValue('/contact/');
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test.describe(`links to this page, at ${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test("the header's call to action opens the booking tab in place and keeps the draft", async ({
+      page,
+    }) => {
+      await arriveAndType(page);
+      await cta(page).click();
+      await expect(page).toHaveURL(/\?package=starter&utm_source=test#book-call$/);
+      await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+      await expect(bookPanel(page)).toBeVisible();
+      await expect(bookTab(page)).toBeFocused();
+      await expect(tablist(page)).toBeInViewport({ ratio: 1 });
+      await expectDraftKept(page);
+
+      await messageTab(page).click();
+      await expect(message(page)).toBeVisible();
+      await expectDraftKept(page);
+    });
+
+    test("the footer's links to the contact page lead back to the tab on show, draft kept", async ({
+      page,
+    }) => {
+      await arriveAndType(page);
+      for (const label of ['Contact', 'Start a conversation']) {
+        const link = footerLink(page, label);
+        await scrollToRest(link);
+        await link.click();
+        await expect(tablist(page), `${label} brings the tabs into view`).toBeInViewport({
+          ratio: 1,
+        });
+        await expect(messageTab(page)).toBeFocused();
+        await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+        await expect(message(page)).toBeVisible();
+        await expect(page, 'the address stays as it was').toHaveURL(ARRIVAL);
+        await expectDraftKept(page);
+      }
+    });
+
+    test('"Back to top" and "Skip to main content" keep the tab on show, a reload too', async ({
+      page,
+      browserName,
+    }) => {
+      await arriveAndType(page);
+      const top = footerLink(page, 'Back to top');
+      await scrollToRest(top);
+      await top.click();
+      await expect(page).toHaveURL(/#top$/);
+      await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+      await expect(message(page)).toBeVisible();
+      // The browser's own smooth scroll. WebKit on a busy machine drops it inside the navbar's 100px
+      // collapse range, on any code, so the top is reached to within that range.
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY), 'back at the top')
+        .toBeLessThan(100);
+
+      const skip = page.getByRole('link', { name: 'Skip to main content' });
+      await page.evaluate(() => document.body.focus());
+      await skip.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/#main-content$/);
+      await expect(page.locator('main')).toBeFocused();
+      await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+      await expect(message(page)).toBeVisible();
+      await expectDraftKept(page);
+      // The next stop is the first link in main, so the skip has moved the keyboard's place too.
+      await page.keyboard.press(tabKey(browserName));
+      expect(await page.evaluate(() => !!document.activeElement?.closest('main a'))).toBe(true);
+
+      await page.reload();
+      await expect(page).toHaveURL(/#main-content$/);
+      await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+      await expect(messagePanel(page)).toBeVisible();
+      await expect(bookPanel(page)).toBeHidden();
+    });
+
+    test('Back and Forward go through the tabs in the order visited, with the draft', async ({
+      page,
+    }) => {
+      // The message tab, the top of the page on that tab, the booking tab, the top on that one.
+      await arriveAndType(page);
+      const top = footerLink(page, 'Back to top');
+      await scrollToRest(top);
+      await top.click();
+      await expect(page).toHaveURL(/#top$/);
+      await cta(page).click();
+      await expect(page).toHaveURL(/#book-call$/);
+      await scrollToRest(top);
+      await top.click();
+      await expect(page).toHaveURL(/#top$/);
+      await expect(bookTab(page)).toHaveAttribute('aria-selected', 'true');
+
+      const shows = async (fragment: string, chosen: typeof bookTab, panel: typeof bookPanel) => {
+        await expect(page).toHaveURL(new RegExp(`#${fragment}$`));
+        await expect(chosen(page)).toHaveAttribute('aria-selected', 'true');
+        await expect(panel(page)).toBeVisible();
+        await expectDraftKept(page);
+      };
+      await page.goBack();
+      await shows('book-call', bookTab, bookPanel);
+      await page.goBack();
+      await shows('top', messageTab, messagePanel);
+      await page.goBack();
+      await shows('send-message', messageTab, messagePanel);
+      await page.goForward();
+      await shows('top', messageTab, messagePanel);
+      await page.goForward();
+      await shows('book-call', bookTab, bookPanel);
+      await page.goForward();
+      await shows('top', bookTab, bookPanel);
+    });
+  });
+}
+
+test('every link on the page to the contact page is followed in place, wherever it is', async ({
+  page,
+}) => {
+  await arriveAndType(page);
+  const links = page.locator('a[href^="/contact/"]');
+  // The header's, the menu's, the confirmation's (hidden until a message is sent), the footer's two.
+  const hrefs = await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')));
+  expect(hrefs.filter((href) => href === contactRoutes.bookCall)).toHaveLength(3);
+  expect(hrefs.filter((href) => href === contactRoutes.page)).toHaveLength(2);
+  expect(hrefs, 'no other kind of link to this page').toHaveLength(5);
+  for (const [index, href] of hrefs.entries()) {
+    await messageTab(page).click();
+    await links.nth(index).evaluate((link) => (link as HTMLAnchorElement).click());
+    const chosen = href === contactRoutes.bookCall ? bookTab : messageTab;
+    await expect(chosen(page)).toHaveAttribute('aria-selected', 'true');
+    await expect(chosen(page)).toBeFocused();
+    await expectDraftKept(page);
+  }
+});
+
+test('a press for a new tab or window is left to the browser, and this page stays as it is', async ({
+  page,
+}) => {
+  await arriveAndType(page);
+  // Last in line: notes whether the page took the press over, then keeps the browser from acting
+  // on it, since engines differ in what they open.
+  await page.evaluate(() => {
+    const presses: string[] = [];
+    Object.assign(window, { __presses: presses });
+    for (const type of ['click', 'auxclick'] as const) {
+      window.addEventListener(type, (event) => {
+        presses.push(`${type} ${event.defaultPrevented ? 'taken over' : 'left'}`);
+        event.preventDefault();
+      });
+    }
+  });
+  for (const link of [cta(page), footerLink(page, 'Contact')]) {
+    await scrollToRest(link);
+    for (const init of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {
+      await link.dispatchEvent('click', { bubbles: true, cancelable: true, button: 0, ...init });
+    }
+    await link.click({ button: 'middle' });
+  }
+  const left = ['click left', 'click left', 'click left', 'auxclick left'];
+  expect(
+    await page.evaluate(() => (window as unknown as { __presses: string[] }).__presses),
+  ).toEqual([...left, ...left]);
+  await expect(messageTab(page)).toHaveAttribute('aria-selected', 'true');
+  await expect(page).toHaveURL(ARRIVAL);
+  await expectDraftKept(page);
+});
+
+test('with the command key the header link really opens a second tab, on the booking tab', async ({
+  page,
+  context,
+}) => {
+  await arriveAndType(page);
+  await context.route(/calendly\.com/, (route) => route.abort());
+  const opened = context.waitForEvent('page');
+  await cta(page).click({ modifiers: ['ControlOrMeta'] });
+  const second = await opened;
+  await expect(second).toHaveURL(/\/contact\/#book-call$/);
+  await expect(bookTab(second)).toHaveAttribute('aria-selected', 'true');
+  await expect(message(page)).toBeVisible();
+  await expectDraftKept(page);
 });
 
 test('switching tabs keeps what was typed, a message shown, and the one scheduler', async ({
@@ -1135,5 +1355,15 @@ test.describe('without JavaScript', () => {
     await expect(page.getByRole('alert')).toBeHidden();
     await expect(page.getByText(/Sending/)).toBeHidden();
     await expect(send(page)).toBeVisible();
+  });
+
+  test("the header's and the footer's links to this page are plain links", async ({ page }) => {
+    await page.goto('/contact/?package=starter');
+    await cta(page).click();
+    await expect(page).toHaveURL(/\/contact\/#book-call$/);
+    await expect(bookPanel(page)).toBeVisible();
+    await page.goto('/contact/?package=starter');
+    await footerLink(page, 'Contact').click();
+    await expect(page).toHaveURL(/\/contact\/$/);
   });
 });

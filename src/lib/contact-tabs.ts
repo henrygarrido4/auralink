@@ -8,7 +8,7 @@
  * (https://www.w3.org/WAI/ARIA/apg/patterns/tabs/): the bar becomes a `tablist` of `tab` buttons,
  * each panel a `tabpanel` labelled by its tab, and the panel not chosen is `hidden`, so its
  * controls leave the tab order and the accessibility tree while keeping everything they hold (what
- * was typed, a message shown, the scheduler already loaded). Switching never moves focus or
+ * was typed, a message shown, the scheduler already loaded). Choosing a tab never moves focus or
  * scrolls the page. Activation is manual, as the pattern allows: Left and Right arrows, Home, and
  * End move focus along the tabs (wrapping at the ends) and Enter or Space, the button's own
  * activation, chooses one; `tabindex` follows the chosen tab, so Tab leaves the bar into the shown
@@ -16,15 +16,23 @@
  *
  * The chosen tab is the URL's fragment. `/contact/#book-call` and `/contact/#send-message` open on
  * that tab (each id is the tab's own, so the browser also scrolls to the bar); choosing a tab
- * writes its fragment with `pushState`, so Back and Forward move between tabs, and a link on the
- * page to either fragment (the confirmation's "Book a free call") chooses it as well. With no
- * fragment, or one that names no tab, the first tab is chosen. A fragment's name is its part
- * before any `&` or `?`, since Facebook adds its click id after the fragment
- * (`#book-call&fbclid=…`); the component's inline script mends such a link, and Instagram's
+ * writes its fragment with `pushState`, so Back and Forward move between tabs. The page opens on
+ * the first tab when the fragment names none; after that such a fragment ("Back to top", "Skip to
+ * main content") keeps the tab on show. The entry's `history.state` notes that tab, so Back,
+ * Forward, and a reload return to it. A fragment's name is its part before any `&` or `?`, since
+ * Facebook adds its click id after the fragment (`#book-call&fbclid=…`); the component's inline script mends such a link, and Instagram's
  * percent-encoded one, before this module runs (the owner's decision, 2026-11-24), and reads the
  * name the same way, so `hashchange` and `popstate` agree with it. A `contact-tabs:change` event
  * bubbles from the container each time a tab is chosen, with the tab's id in `detail`, which is
  * how the scheduler knows its panel is on show (src/lib/booking-embed.ts).
+ *
+ * A link on this page that leads to this page (the header's and the menu's "Book a free call", the
+ * footer's `/contact/`, the confirmation's button) is followed in place (S2-1): with a query in the
+ * address, `/contact/#book-call` is another document, and loading it would drop the draft, the
+ * chosen package, and the query. The tab it names is chosen, focused, and scrolled to, as the
+ * browser does for a fragment, and a dialog the link sits in (the navbar's menu) closes first. A
+ * plain `/contact/` names no tab, so it leads to the one on show. A press that opens a new tab or
+ * window, a link with a query of its own, and every link to another page are left to the browser.
  *
  * The component's own inline script applies the first choice while the HTML is still parsing, so
  * the page never paints both panels and then hides one; this module takes over from there.
@@ -57,13 +65,26 @@ function enhance(root: HTMLElement): void {
   if (ids.some((id, index) => !id || tabs[index]!.id !== id || !panelFor(id))) return;
 
   /**
-   * The tab the URL's fragment names, else the first. The name is the fragment's part before any
-   * `&` or `?`. The inline script in ContactOptions.astro reads it the same way and cannot import
-   * this module: the two must match.
+   * The tab a fragment (`#…`) names, if any. The name is the fragment's part before any `&` or
+   * `?`. The inline script in ContactOptions.astro reads it the same way, and `noted` too, and
+   * cannot import this module: the two must match.
    */
-  const fromHash = () => {
-    const id = decode(location.hash.slice(1).split(/[&?]/)[0]);
-    return ids.includes(id) ? id : ids[0]!;
+  const named = (hash: string) => {
+    const id = decode(hash.slice(1).split(/[&?]/)[0]);
+    return ids.includes(id) ? id : undefined;
+  };
+
+  /** The tab noted on this history entry, whose fragment names none. */
+  const noted = () => {
+    const id = (history.state as { contactTab?: string } | null)?.contactTab;
+    return id && ids.includes(id) ? id : undefined;
+  };
+
+  /** Notes the tab on show on this history entry, unless its fragment already names one. */
+  const note = () => {
+    const contactTab = root.dataset.contactSelected;
+    if (named(location.hash) || noted() === contactTab) return;
+    history.replaceState({ ...history.state, contactTab }, '');
   };
 
   const select = (id: string) => {
@@ -79,6 +100,14 @@ function enhance(root: HTMLElement): void {
     );
   };
 
+  /** Chooses a tab and writes its fragment, as an entry of its own unless it is there already. */
+  const choose = (id: string) => {
+    note();
+    select(id);
+    // Written, not navigated to: the page stays where it is, and Back returns to the other tab.
+    if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+  };
+
   list.hidden = false;
   list.setAttribute('role', 'tablist');
   for (const tab of tabs) {
@@ -91,11 +120,7 @@ function enhance(root: HTMLElement): void {
     // Focusable, so a keyboard user arrives at the panel's start and reads its heading first.
     if (!panel.hasAttribute('tabindex')) panel.tabIndex = 0;
 
-    tab.addEventListener('click', () => {
-      select(id);
-      // Written, not navigated to: the page stays where it is, and Back returns to the other tab.
-      if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
-    });
+    tab.addEventListener('click', () => choose(id));
   }
 
   list.addEventListener('keydown', (event) => {
@@ -115,12 +140,52 @@ function enhance(root: HTMLElement): void {
     tabs[next]!.focus();
   });
 
-  // A fragment link on the page, and Back or Forward, both end here; `select` is idempotent.
-  window.addEventListener('hashchange', () => select(fromHash()));
-  window.addEventListener('popstate', () => select(fromHash()));
+  /** Whether following the link would only lead back to this page, whatever query it now has. */
+  const leadsHere = (link: HTMLAnchorElement) => {
+    const path = (pathname: string) => pathname.replace(/\/$/, '');
+    return (
+      link.origin === location.origin &&
+      path(link.pathname) === path(location.pathname) &&
+      (!link.search || link.search === location.search) &&
+      (!link.target || link.target === '_self') &&
+      !link.hasAttribute('download')
+    );
+  };
 
-  const first = fromHash();
+  document.addEventListener('click', (event) => {
+    // Anything but a plain press (a new tab, a new window, a download) is the browser's.
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a') : null;
+    if (!link || !leadsHere(link)) return;
+    const id = link.hash ? named(link.hash) : root.dataset.contactSelected;
+    if (!id) return;
+
+    event.preventDefault();
+    if (link.hash) choose(id);
+    // An open modal keeps focus from everything outside it, so it closes before focus moves. The
+    // value tells the navbar's menu that focus has somewhere to go (Navbar.astro).
+    link.closest('dialog')?.close('followed');
+    const tab = tabs[ids.indexOf(id)]!;
+    // The ring follows a key and not a pointer, whose click counts its presses in `detail`.
+    tab.focus({ preventScroll: true, focusVisible: event.detail === 0 });
+    // At once, as on arrival below: from the top of the page the navbar shrinks as the page moves,
+    // and WebKit then drops a smooth scroll part-way, with the tab still off screen.
+    tab.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+
+  // A fragment the browser moves to, and Back or Forward, end here, often as both events.
+  const follow = () => {
+    const id = named(location.hash) ?? noted();
+    if (id) select(id);
+    note();
+  };
+  window.addEventListener('hashchange', follow);
+  window.addEventListener('popstate', follow);
+
+  const first = named(location.hash) ?? noted() ?? ids[0]!;
   select(first);
+  note();
   // The page opened on a tab's fragment, but the bar was hidden while the browser looked for its
   // target, or the address came changed by an app and named nothing until the inline script
   // mended it, so it may not have scrolled there: bring the bar into view, at once, where the
