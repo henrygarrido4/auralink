@@ -192,7 +192,7 @@ test('the form keeps the Netlify contract, is in the built HTML, and the thank-y
   // Netlify reads the form from the built HTML, where no script has hidden anything yet.
   const html = readFileSync(join(process.cwd(), 'dist/contact/index.html'), 'utf8');
   expect(html).toMatch(/<form[^>]*name="project-inquiry"[^>]*data-netlify="true"/);
-  expect(html).toMatch(/<section[^>]*id="send-message-panel"(?![^>]*\bhidden)[^>]*>/);
+  expect(html).toMatch(/<section[^>]*id="send-message"(?![^>]*\bhidden)[^>]*>/);
   expect(html).toContain('name="company-website"');
 
   expect(builtRoutes()).not.toContain('/contact/thank-you/');
@@ -1429,6 +1429,30 @@ test.describe('reduced motion', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
+  test('contact fragments land on the visible section, including on a narrow phone', async ({
+    page,
+  }) => {
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const id of ['send-message', 'book-call']) {
+        await page.goto(`/contact/?package=starter#${id}`);
+        await expect(page.locator(`#${id}`)).toHaveCount(1);
+        const section = page.locator(`section#${id}:target`);
+        const heading = section.getByRole('heading', { level: 2 }).first();
+        await expect(heading).toBeInViewport({ ratio: 1 });
+        await expect
+          .poll(async () =>
+            heading.evaluate(
+              (el) =>
+                el.getBoundingClientRect().top >=
+                document.querySelector('header')!.getBoundingClientRect().bottom,
+            ),
+          )
+          .toBe(true);
+      }
+    }
+  });
+
   test('both ways in stand on their own: the link to Calendly, and the form the browser validates', async ({
     page,
   }) => {
@@ -1457,7 +1481,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/contact/?package=starter');
     await cta(page).click();
     await expect(page).toHaveURL(/\/contact\/#book-call$/);
-    await expect(bookPanel(page)).toBeVisible();
+    await expect(page.locator('section#book-call')).toBeInViewport();
     await page.goto('/contact/?package=starter');
     await footerLink(page, 'Contact').click();
     await expect(page).toHaveURL(/\/contact\/$/);
