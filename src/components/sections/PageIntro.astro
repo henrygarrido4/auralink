@@ -26,11 +26,14 @@ import type { IconName } from '@/lib/icons';
  * the copy column: the contact page's direct-contact links (2026-11-20); every other page leaves
  * it empty.
  *
- * Below sm (S1-3) the band is tighter so a phone reaches the call to action sooner without moving
- * the h1 down: the icon is 32px, the description text-lg, and a page with breadcrumbs starts its
- * copy 2rem down rather than 4rem. `compactOnMobile` (the contact page) also hides the decorative
- * art below sm and starts the copy 2rem down, so the tabs under the band reach the first screen.
- * From sm everything is as before.
+ * A page with breadcrumbs is arranged so "Book a free call" is wholly on the first screen of a
+ * phone and of a 1024x768 laptop (Sprint 2, 2026-12-23). Below xl the trail's last step, on a row
+ * of its own in the yellow, is the page's label, so the icon and the eyebrow, which would repeat
+ * it, show only from xl. The title is 40px, 52px from sm, and 60px from xl: always a step above
+ * the section headings (30, 36, and 48px). From xl the hero is as it was.
+ *
+ * `compactOnMobile` (the contact page, S1-3) hides the decorative art below sm and starts the copy
+ * 2rem down, so the tabs under the band reach the first screen.
  *
  * The art is the mark the owner supplied (src/assets/aura-hero.svg), inlined at build time, so it
  * costs no request. It rests on the band's bottom edge at the right: beside the copy from lg, and
@@ -59,7 +62,7 @@ interface Props {
   description: string;
   /** A short condition or caveat under the description, such as a delivery milestone. */
   note?: string;
-  /** The page's own icon from the site's set, drawn small above the eyebrow. */
+  /** The page's own icon from the site's set, above the eyebrow. With breadcrumbs, from xl only. */
   icon?: IconName;
   /** The trail from the home page to this page, for pages with a parent hub. */
   breadcrumbs?: readonly Crumb[];
@@ -120,35 +123,57 @@ const pixels = [
   <div class="mx-auto grid max-w-site px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12 lg:px-8">
     <div
       class:list={[
-        'min-w-0 pb-6 lg:py-20',
-        breadcrumbs || compactOnMobile ? 'pt-8 sm:pt-16' : 'pt-16',
+        'min-w-0 pb-6 lg:pb-20',
+        breadcrumbs
+          ? 'pt-4 sm:pt-8 xl:pt-20'
+          : compactOnMobile
+            ? 'pt-8 sm:pt-16 lg:pt-20'
+            : 'pt-16 lg:pt-20',
         compactOnMobile && 'max-sm:pb-10',
+        // On a phone the trust line after the call to action is 16px here, not its usual 14px.
+        breadcrumbs && 'max-sm:[&>[data-hero-actions]+p]:text-base',
       ]}
     >
       {/*
        * The trail wraps on a narrow screen. Each link is at least 44px tall, so the row is a
        * comfortable target; the separator after a step is decorative and sits inside that step's
-       * item, so the list counts only the steps. Hover and focus change at once, with no transition.
+       * item, so the list counts only the steps. Below xl the page's own step takes a row to
+       * itself, so the separator before it, which would end the row above, is hidden. Hover and
+       * focus change at once, with no transition.
        */}
       {breadcrumbs && (
-        <nav aria-label="Breadcrumb" class="mb-5">
+        <nav aria-label="Breadcrumb" class="xl:mb-5">
           <ol class="flex flex-wrap items-center gap-x-3 text-sm font-bold tracking-[0.12em] uppercase">
             {breadcrumbs.map((crumb, index) => (
-              <li class="flex min-h-11 items-center gap-3">
+              <li
+                class:list={[
+                  'flex items-center gap-3',
+                  crumb.href ? 'min-h-11' : 'mt-3 basis-full xl:mt-0 xl:min-h-11 xl:basis-auto',
+                ]}
+              >
                 {crumb.href ? (
                   <a
                     href={crumb.href}
-                    class="inline-flex min-h-11 items-center rounded-sm text-neutral-content/80 underline decoration-neutral-content/40 underline-offset-4 hover:text-base-100 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                    class="inline-flex min-h-11 min-w-11 items-center rounded-sm text-neutral-content/80 underline decoration-neutral-content/40 underline-offset-4 hover:text-base-100 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                   >
                     {crumb.label}
                   </a>
                 ) : (
-                  <span aria-current="page" class="text-base-100">
+                  <span
+                    aria-current="page"
+                    class="text-primary max-xl:text-balance xl:text-base-100"
+                  >
                     {crumb.label}
                   </span>
                 )}
                 {index < breadcrumbs.length - 1 && (
-                  <span aria-hidden="true" class="text-neutral-content/60">
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'text-neutral-content/60',
+                      index === breadcrumbs.length - 2 && 'max-xl:hidden',
+                    ]}
+                  >
                     /
                   </span>
                 )}
@@ -158,7 +183,13 @@ const pixels = [
         </nav>
       )}
       {/* The page's icon, decorative: the eyebrow under it names the page. Stroke 1.5 of 24 at 40px. */}
-      {icon && <Icon name={icon} class="size-8 text-primary sm:size-10" stroke-width="1.5" />}
+      {icon && (
+        <Icon
+          name={icon}
+          class:list={['size-10 text-primary', breadcrumbs && 'max-xl:hidden']}
+          stroke-width="1.5"
+        />
+      )}
       {/*
        * The shared eyebrow locks a dark colour for the light sections. Here the label is the
        * primary yellow, so it is set directly, with the same size and tracking.
@@ -166,7 +197,8 @@ const pixels = [
       <p
         class:list={[
           'text-sm font-bold tracking-[0.16em] text-primary uppercase',
-          icon && 'mt-4 sm:mt-5',
+          icon && 'mt-5',
+          breadcrumbs && 'max-xl:hidden',
         ]}
       >
         {eyebrow}
@@ -174,14 +206,27 @@ const pixels = [
       {/* White, like the logo's wordmark above it: the band's own light text is a shade greyer. */}
       <h1
         id="page-title"
-        class="mt-5 text-5xl leading-tight font-bold tracking-tight text-balance text-base-100 sm:text-6xl"
+        class:list={[
+          'font-bold tracking-tight text-balance text-base-100',
+          breadcrumbs
+            ? 'mt-4 text-[2.5rem] leading-[1.15] sm:text-[3.25rem] xl:mt-5 xl:text-6xl xl:leading-tight'
+            : 'mt-5 text-5xl leading-tight sm:text-6xl',
+        ]}
       >
         {parts.map((part) =>
           part.accent ? <span class="text-primary">{part.text}</span> : part.text,
         )}
       </h1>
-      <div class="mt-6 h-0.5 w-24 bg-primary" aria-hidden="true"></div>
-      <p class="mt-6 max-w-3xl text-lg leading-relaxed text-pretty text-neutral-content/80 sm:text-xl">
+      <div
+        class:list={['h-0.5 w-24 bg-primary', breadcrumbs ? 'mt-4 sm:mt-6' : 'mt-6']}
+        aria-hidden="true"
+      ></div>
+      <p
+        class:list={[
+          'max-w-3xl text-lg leading-relaxed text-pretty text-neutral-content/80 sm:text-xl',
+          breadcrumbs ? 'mt-4 sm:mt-6' : 'mt-6',
+        ]}
+      >
         {description}
       </p>
       <slot name="actions" />

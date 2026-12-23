@@ -7,8 +7,9 @@ import { comparisonRows, comparisonSection, pricingPackages } from '@/data/prici
 /**
  * The pricing page's comparison table (src/data/pricing.ts): the three packages side by side,
  * one row per feature. An included feature is a check on a primary disc with the hidden words
- * "Included"; one that is not is a dash with "Not included"; the rest are short values. The
- * Business column, the highlighted package, is tinted.
+ * "Included"; one that is not is a cross in an outlined ring with "Not included", so the two differ
+ * in shape and fill, not only in colour; the rest are short values. The Business column, the
+ * highlighted package, is tinted.
  *
  * Below md the rows re-flow so the table stays readable on a phone without a sideways scroll:
  * each row is a three-column grid whose header spans the width, with the three values under it,
@@ -41,10 +42,13 @@ const tint = (index: number) => (pricingPackages[index].featured ? 'bg-primary/1
     class="mt-10 block w-full border-collapse text-left sm:mt-12 md:table md:table-fixed"
   >
     <caption class="sr-only">{comparisonSection.caption}</caption>
-    {/* Stuck 80px down, under the sticky navbar (h-20), while the rows re-flow below md. */}
+    {/*
+     * Below md it sticks to the navbar's bottom edge. The table starts far below the 100px the bar
+     * shrinks over, so the bar has always settled by then (`--navbar-scrolled`, global.css).
+     */}
     <thead
       role="rowgroup"
-      class="sticky top-20 z-10 block bg-base-100 md:static md:table-header-group"
+      class="sticky z-10 block bg-base-100 max-md:top-(--navbar-scrolled) md:static md:table-header-group"
     >
       <tr role="row" class="grid grid-cols-3 border-b-2 border-base-300 md:table-row">
         <th
@@ -98,8 +102,11 @@ const tint = (index: number) => (pricingPackages[index].featured ? 'bg-primary/1
                 </>
               ) : value === false ? (
                 <>
-                  <span class="text-base-content/40" aria-hidden="true">
-                    —
+                  <span
+                    class="inline-grid size-6 place-items-center rounded-full border-2 text-xl leading-none font-bold text-base-content/80"
+                    aria-hidden="true"
+                  >
+                    ×
                   </span>
                   <span class="sr-only">Not included</span>
                 </>
