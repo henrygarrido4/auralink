@@ -1,13 +1,19 @@
 import type { IndustryPage } from '../detail-pages';
+import { contactRoutes, heroSecondary } from '../site';
 
-/** /industries/retail-consumer-brands/. Proposed copy (2026-11-20). */
+/**
+ * /industries/retail-consumer-brands/. Proposed copy (2026-11-20). Online stores are quoted apart
+ * from the website packages (src/data/pricing.ts), so the hero says so and leads to the Shopify
+ * service, and the page ends with a way to ask for that quote (Sprint 2, 2026-12-23).
+ */
 export const retailConsumerBrands: IndustryPage = {
   slug: 'retail-consumer-brands',
   name: 'Retail & Consumer Brands',
+  heroLink: heroSecondary.shopify,
   title: 'Make choosing your products feel simple.',
   highlight: 'feel simple.',
   description:
-    'Stores and websites for retail and consumer brands: product information that answers the deciding questions, discovery that works, fulfillment details up front, and email that brings customers back.',
+    'Help shoppers compare products, check delivery options, and place an order. We quote online stores separately from our website packages.',
   metaTitle: 'Stores & Websites for Retail Brands',
   metaDescription:
     'Shopify stores, email, and SEO for retail and consumer brands: product structure, fit and compatibility details, discovery, repeat-purchase email, wholesale.',
@@ -70,7 +76,7 @@ export const retailConsumerBrands: IndustryPage = {
   services: {
     heading: 'The services that fit retail and consumer brands',
     intro:
-      'The store first, then the email that brings customers back, then visibility for what people search.',
+      'Start with the store. Then plan follow-up emails and help shoppers find your products in search.',
     items: [
       {
         card: 'shopify-stores',
@@ -171,11 +177,12 @@ export const retailConsumerBrands: IndustryPage = {
   },
   invitation: {
     heading: 'Tell us what you sell and who buys it',
-    text: 'Share your store or catalogue, how customers choose, and whether you sell to retailers; we will suggest the structure and the first email flows.',
+    text: 'Send us your store link or product list. Tell us how customers choose between products and whether you sell wholesale.',
     bring: [
       'Your current store or product list',
       'How customers choose: fit, use, compatibility',
       'Whether you sell wholesale or through stockists',
     ],
+    links: [{ label: 'Request a custom Shopify quote', href: contactRoutes.sendMessage }],
   },
 };

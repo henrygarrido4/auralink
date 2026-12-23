@@ -259,6 +259,11 @@ export interface IndustryPage extends PageHead {
   readonly slug: string;
   /** The name in `industries` (src/data/site.ts), which links here. */
   readonly name: string;
+  /**
+   * The hero's quiet second link, only where "See website prices" would mislead: the packages leave
+   * online stores out, so the retail page leads to the Shopify service (Sprint 2, 2026-12-23).
+   */
+  readonly heroLink?: Required<NavItem>;
   readonly introduction: Introduction;
   readonly challenges: Challenges;
   readonly services: RelatedServices;

@@ -396,6 +396,39 @@ test('a service page names the city and links on to related pages that exist', a
 });
 
 /**
+ * The website packages leave online stores out, so both pages a store owner lands on say that a
+ * store is quoted separately and lead to the message form (Sprint 2, 2026-12-23). The heroes' two
+ * links are page-hero.spec.ts's.
+ */
+test('the retail and Shopify pages say stores are quoted separately and open the message form', async ({
+  page,
+}) => {
+  // Calendly is never reached.
+  await page.route(/calendly\.com/, (route) => route.abort());
+  for (const route of ['/industries/retail-consumer-brands/', '/services/shopify-development/']) {
+    await test.step(route, async () => {
+      await page.goto(route);
+      await expect(page.locator('main')).toContainText(
+        /quote .+ separately from our website packages/,
+      );
+      const quote = page
+        .locator('#next-step')
+        .getByRole('link', { name: 'Request a custom Shopify quote', exact: true });
+      await expect(quote).toHaveAttribute('href', contactRoutes.sendMessage);
+      await quote.click();
+      await expect(page).toHaveURL(contactRoutes.sendMessage);
+      await expect(page.getByRole('tab', { name: 'Send a message' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+      // Nothing is chosen for the visitor.
+      await expect(page.locator('select[name="package"]')).toHaveValue('');
+      await expect(page.locator('input[name="services"]:checked')).toHaveCount(0);
+    });
+  }
+});
+
+/**
  * Since S1-4 the industry pages can recommend the services page's cards too (S1-2 §7): Local SEO
  * on the seven priority pages, and Meta + Google Ads on three of them.
  */

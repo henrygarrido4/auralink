@@ -14,8 +14,8 @@ import { serviceCards, services, servicesCta, type ServiceSlug } from '@/data/si
  * Website development and Search visibility draw their services from the verified catalogue
  * (`services` in src/data/site.ts) as links to the pages that present them: the home service card
  * that lists each service, which the industry pages' recommendations lead to as well. The Digital
- * advertising card lists its own services (owner's brief, 2026-11-21); they have no page yet, so
- * they show as plain text, never an empty link. Email marketing stays an optional add-on offered
+ * advertising card lists its own two services (owner's brief, 2026-11-21) as plain text, since one
+ * page presents both: a single link under the list leads there (Sprint 2, 2026-12-23). Email marketing stays an optional add-on offered
  * through the services hub rather than shown here, so its catalogue services are not a card below.
  * The secondary button after the cards is the services hub's own call (`servicesCta`), where every
  * service, email marketing included, is listed.
@@ -46,8 +46,8 @@ interface Group {
   /** Decorative; the title carries the meaning. */
   readonly icon: IconName;
   /**
-   * The services this card lists, for a card not driven by the catalogue. Each has no page yet, so
-   * it shows as plain text, never an empty link.
+   * The services this card lists, for a card not driven by the catalogue. One page presents them
+   * all, so each shows as plain text and the card ends with one link to that page.
    */
   readonly links?: readonly string[];
 }
@@ -63,7 +63,7 @@ const groups: readonly Group[] = [
   {
     id: 'advertising',
     title: 'Digital advertising',
-    text: 'Reach more potential customers with targeted Google and Meta advertising campaigns that bring the right people to your website and encourage them to take action.',
+    text: 'Choose an offer to promote on Google, Facebook, or Instagram. We plan the ad and the page people see when they click.',
     icon: 'target',
     links: ['Google Ads management', 'Meta (Facebook & Instagram) advertising'],
   },
@@ -151,6 +151,14 @@ const cardLinks = (group: Group): readonly CardLink[] =>
             </li>
           ))}
         </ul>
+        {group.id === 'advertising' && (
+          <a
+            href="/services/meta-google-ads/"
+            class="mt-4 inline-flex min-h-11 items-center self-start rounded-sm font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral"
+          >
+            See how we plan Meta and Google Ads campaigns
+          </a>
+        )}
       </li>
     ))}
   </ul>

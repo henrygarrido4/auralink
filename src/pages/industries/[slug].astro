@@ -57,7 +57,7 @@ const industry = industries.find((entry) => entry.name === page.name)!;
     <HeroActions
       slot="actions"
       primary={heroBooking}
-      secondary={heroSecondary.prices}
+      secondary={page.heroLink ?? heroSecondary.prices}
       trust={bookingTrustLine.site}
     />
   </PageIntro>

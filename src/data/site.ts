@@ -280,11 +280,15 @@ export const heroBooking: Required<NavItem> = {
   href: contactRoutes.bookCall,
 };
 
-/** The heroes' secondary links (S1-2 §8). `included` is the service pages' deliverables section. */
+/**
+ * The heroes' secondary links (S1-2 §8). `included` is the service pages' deliverables section;
+ * `shopify` is the retail page's, whose stores the website packages leave out (Sprint 2, 2026-12-23).
+ */
 export const heroSecondary = {
   prices: { label: 'See website prices', href: '/pricing/' },
   included: { label: "What's included", href: '#deliverables' },
   packages: { label: 'Compare the packages', href: '#packages' },
+  shopify: { label: 'See our Shopify service', href: '/services/shopify-development/' },
 } as const satisfies Record<string, Required<NavItem>>;
 
 /**

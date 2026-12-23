@@ -156,7 +156,9 @@ const TITLES: Record<string, HeroCopy> = {
           crumbs: [HOME, { label: 'Industries', href: '/industries/' }, { label: page.name }],
           actions: {
             tags: DETAIL_ACTIONS,
-            secondary: heroSecondary.prices,
+            // The packages leave online stores out, so the retail page alone leads elsewhere.
+            secondary:
+              page.slug === 'retail-consumer-brands' ? heroSecondary.shopify : heroSecondary.prices,
             trust: bookingTrustLine.site,
           },
         },
