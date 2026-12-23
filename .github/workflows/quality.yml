@@ -1,9 +1,5 @@
-# Pull-request and main-branch quality gate.
-# Sequence mirrors `npm run quality:full` with a single production build:
-# static checks -> build -> browser matrix against the build -> Lighthouse audit with budgets.
-# The audit covers the sample (`--sample`: every top-level page and the fullest page of each
-# directory of detail pages); `npm run perf:audit` audits every route locally (docs/performance.md).
-# Artifacts (Playwright HTML report, traces, screenshots, Lighthouse reports) are uploaded on every run.
+# Use one production build for all checks. With 33 pages, running the entire browser matrix
+# and then Lighthouse in one job exhausted its 45-minute limit on 2026-12-23.
 name: Quality
 
 on:
@@ -18,27 +14,23 @@ concurrency:
 permissions:
   contents: read
 
-jobs:
-  quality:
-    name: Static checks, build, browser matrix, performance budgets
-    runs-on: ubuntu-latest
-    # The run took 15 minutes with five pages and about 25 with thirty (2026-11-20, the browser
-    # matrix visits every page). A cancelled job reports nothing, so leave room above that.
-    timeout-minutes: 45
-    env:
-      CI: true
-    steps:
-      - name: Check out
-        uses: actions/checkout@v7
+env:
+  CI: true
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+jobs:
+  build:
+    name: Static checks and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies (reproducible)
-        run: npm ci
+      - run: npm ci
 
       - name: Static checks (workflow files, content integrity, format, lint, types)
         run: npm run quality:static
@@ -46,22 +38,68 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Share the build with the test jobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-build
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Browser matrix against the build
-        run: npx playwright test
+  verify:
+    needs: build
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Chromium
+            browser: chromium
+            projects: --project=desktop-chromium --project=mobile-chromium
+          - label: Firefox
+            browser: firefox
+            projects: --project=desktop-firefox
+          - label: WebKit
+            browser: webkit
+            projects: --project=desktop-webkit --project=mobile-webkit
+          - label: Lighthouse
+            browser: chromium
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Get the production build
+        uses: actions/download-artifact@v8
+        with:
+          name: production-build
+          path: dist/
+
+      - name: Install the browser and OS dependencies
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Browser tests against the build
+        if: matrix.projects
+        run: npx playwright test ${{ matrix.projects }}
         env:
           PLAYWRIGHT_SKIP_BUILD: '1'
 
       - name: Lighthouse audit with budgets (lab data)
+        if: matrix.label == 'Lighthouse'
         run: node scripts/perf-audit.mjs --no-build --sample
 
       - name: Upload reports and failure artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: quality-artifacts-${{ github.run_number }}
+          name: quality-artifacts-${{ github.run_number }}-${{ matrix.label }}
           path: |
             playwright-report/
             test-results/
